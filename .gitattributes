@@ -3,7 +3,7 @@
 ###############################################################################
 * text=auto
 *.py linguist-detectable=true
-*.json linguist-detectable=true
+*.json linguist-detectable=false
 *.sln linguist-vendored
 *.pyproj linguist-vendored
 *.spec linguist-vendored
