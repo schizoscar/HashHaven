@@ -1,0 +1,648 @@
+{
+    "scarletpoh": {
+        "first_name": "Scarlet",
+        "last_name": "Poh",
+        "password": "$2b$12$TOrLfB5rtd6Gz76TAG093.oXK0mnEv3ph3Ficb1jGoy756kDNeH6.",
+        "ip_address": "202.184.121.6",
+        "logs": [
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 10:41:22 UTC",
+                "time_local": "2025-02-27 18:41:22 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 10:46:35 UTC",
+                "time_local": "2025-02-27 18:46:35 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 11:19:57 UTC",
+                "time_local": "2025-02-27 19:19:57 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 11:21:51 UTC",
+                "time_local": "2025-02-27 19:21:51 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Failed Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 11:27:07 UTC",
+                "time_local": "2025-02-27 19:27:07 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 11:27:10 UTC",
+                "time_local": "2025-02-27 19:27:10 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 12:09:15 UTC",
+                "time_local": "2025-02-27 20:09:15 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 12:10:32 UTC",
+                "time_local": "2025-02-27 20:10:32 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 12:25:54 UTC",
+                "time_local": "2025-02-27 20:25:54 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 12:37:44 UTC",
+                "time_local": "2025-02-27 20:37:44 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 12:47:03 UTC",
+                "time_local": "2025-02-27 20:47:03 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 12:59:15 UTC",
+                "time_local": "2025-02-27 20:59:15 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 13:12:03 UTC",
+                "time_local": "2025-02-27 21:12:03 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 14:19:35 UTC",
+                "time_local": "2025-02-27 22:19:35 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Failed Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 14:23:37 UTC",
+                "time_local": "2025-02-27 22:23:37 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Failed Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 14:23:41 UTC",
+                "time_local": "2025-02-27 22:23:41 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 14:23:46 UTC",
+                "time_local": "2025-02-27 22:23:46 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 14:52:18 UTC",
+                "time_local": "2025-02-27 22:52:18 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 15:46:44 UTC",
+                "time_local": "2025-02-27 23:46:44 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Failed Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 15:50:07 UTC",
+                "time_local": "2025-02-27 23:50:07 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 15:50:10 UTC",
+                "time_local": "2025-02-27 23:50:10 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 15:50:55 UTC",
+                "time_local": "2025-02-27 23:50:55 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Failed Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 15:51:02 UTC",
+                "time_local": "2025-02-27 23:51:02 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 15:51:05 UTC",
+                "time_local": "2025-02-27 23:51:05 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 15:51:47 UTC",
+                "time_local": "2025-02-27 23:51:47 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-28",
+                "time_utc": "2025-02-28 04:29:43 UTC",
+                "time_local": "2025-02-28 12:29:43 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Failed Login",
+                "date": "2025-02-28",
+                "time_utc": "2025-02-28 04:32:31 UTC",
+                "time_local": "2025-02-28 12:32:31 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-28",
+                "time_utc": "2025-02-28 04:32:33 UTC",
+                "time_local": "2025-02-28 12:32:33 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-28",
+                "time_utc": "2025-02-28 04:34:11 UTC",
+                "time_local": "2025-02-28 12:34:11 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-28",
+                "time_utc": "2025-02-28 04:37:57 UTC",
+                "time_local": "2025-02-28 12:37:57 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-28",
+                "time_utc": "2025-02-28 04:38:37 UTC",
+                "time_local": "2025-02-28 12:38:37 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Failed Login",
+                "date": "2025-02-28",
+                "time_utc": "2025-02-28 04:38:48 UTC",
+                "time_local": "2025-02-28 12:38:48 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-28",
+                "time_utc": "2025-02-28 04:38:51 UTC",
+                "time_local": "2025-02-28 12:38:51 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-28",
+                "time_utc": "2025-02-28 04:42:41 UTC",
+                "time_local": "2025-02-28 12:42:41 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Failed Login",
+                "date": "2025-02-28",
+                "time_utc": "2025-02-28 04:47:51 UTC",
+                "time_local": "2025-02-28 12:47:51 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-28",
+                "time_utc": "2025-02-28 04:47:53 UTC",
+                "time_local": "2025-02-28 12:47:53 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Failed Login",
+                "date": "2025-02-28",
+                "time_utc": "2025-02-28 04:48:46 UTC",
+                "time_local": "2025-02-28 12:48:46 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-28",
+                "time_utc": "2025-02-28 04:48:48 UTC",
+                "time_local": "2025-02-28 12:48:48 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            }
+        ],
+        "logs_unseen": false,
+        "file_logs": {
+            "C:/Users/scar/Downloads/piano\\Gaspard de la nuit.pdf": {
+                "hash": "b274e1d6584dfafd82996de64e92b73f1f0fc9c92265c32261693c0a8c3b1203",
+                "last_checked": "2025-02-27 19:22:19",
+                "status": "Unchanged"
+            },
+            "C:/Users/scar/Downloads/piano\\HHlogo.png": {
+                "hash": "439cdb556b63e02398fe24167d6ff52edb28490512901a0f582d430595df224a",
+                "last_checked": "2025-02-27 19:22:19",
+                "status": "Unchanged"
+            },
+            "C:/Users/scar/Downloads/piano\\Misty.pdf": {
+                "hash": "eeb3a6c81ea591e428d822dc35c743b508d4a5ef9e23464051c80488b5e3999b",
+                "last_checked": "2025-02-27 19:22:19",
+                "status": "Unchanged"
+            },
+            "C:/Users/scar/Downloads/piano\\please.txt": {
+                "hash": "106a5842fc5fce6f663176285ed1516dbb1e3d15c05abab12fdca46d60b539b7",
+                "last_checked": "2025-02-27 19:22:19",
+                "status": "Unchanged"
+            },
+            "C:/Users/scar/Downloads/piano\\Trois Nouvelles Etudes, No.1.pdf": {
+                "hash": "2b8d34af69854d31d46c765fc0a97dc69962854dc12bcc9e6c37a4250047a8af",
+                "last_checked": "2025-02-27 19:22:19",
+                "status": "Unchanged"
+            }
+        },
+        "last_checked_directory": "C:/Users/scar/Downloads/piano"
+    },
+    "test": {
+        "first_name": "John",
+        "last_name": "Doe",
+        "password": "$2b$12$Dnh/MVumBZLOUY4aYjIx7.cMsGDbTK7F2iv9r5gjMXXmcQnj.Crgq",
+        "ip_address": "202.184.121.6",
+        "logs": [
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 08:09:41 UTC",
+                "time_local": "2025-02-27 16:09:41 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 08:10:49 UTC",
+                "time_local": "2025-02-27 16:10:49 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 08:15:24 UTC",
+                "time_local": "2025-02-27 16:15:24 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 08:20:19 UTC",
+                "time_local": "2025-02-27 16:20:19 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 08:28:29 UTC",
+                "time_local": "2025-02-27 16:28:29 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 11:58:14 UTC",
+                "time_local": "2025-02-27 19:58:14 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 12:58:30 UTC",
+                "time_local": "2025-02-27 20:58:30 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 13:00:09 UTC",
+                "time_local": "2025-02-27 21:00:09 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 13:02:14 UTC",
+                "time_local": "2025-02-27 21:02:14 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 13:14:15 UTC",
+                "time_local": "2025-02-27 21:14:15 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 13:15:41 UTC",
+                "time_local": "2025-02-27 21:15:41 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-02-27",
+                "time_utc": "2025-02-27 13:16:00 UTC",
+                "time_local": "2025-02-27 21:16:00 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            }
+        ],
+        "logs_unseen": false
+    }
+}

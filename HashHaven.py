@@ -1,0 +1,956 @@
+﻿import tkinter as tk
+from tkinter import messagebox, ttk, filedialog, PhotoImage
+import json
+import bcrypt
+import requests
+import os
+import hashlib
+from datetime import datetime
+import csv
+from cryptography.fernet import Fernet
+from PIL import Image, ImageTk
+
+# Constants
+DATA_DIR = "data"
+USER_FILE = os.path.join(DATA_DIR, "users.json")
+LOGS_FILE = os.path.join(DATA_DIR, "logs.json")
+INACTIVITY_TIMEOUT = 5 * 60 * 1000  # 5 minutes in milliseconds
+
+# Ensure data directory exists
+if not os.path.exists(DATA_DIR):
+    os.makedirs(DATA_DIR)
+
+# Initialize window
+root = tk.Tk()
+# apply_global_styles(root)
+root.title("HashHaven")
+root.geometry("800x600")
+
+# Global variables
+current_user = None
+inactivity_timer = None
+
+# Set global styles
+def apply_global_styles(root):
+    # Background color
+    root.configure(bg="#FAF9F6")  # Cream/off-white background
+
+    # Fonts
+    button_font = ("Segoe UI", 14)  # Modern font for buttons
+    label_font = ("Segoe UI", 12)   # Modern font for labels
+
+    # Colors
+    accent_blue = "#A2D5F2"        # Pastel blue
+    hover_color = "#D6EAF8"        # Light pastel hover color
+    accent_purple = "#C3B1E1"      # Pastel purple
+    unseen_logs_color = "#FF6F61"  # Red for unseen logs
+
+    # Global button styles
+    root.option_add("*Button.Font", button_font)
+    root.option_add("*Button.Background", accent_blue)
+    root.option_add("*Button.Foreground", "black")
+    root.option_add("*Button.activeBackground", hover_color)  # Click effect
+    root.option_add("*Button.activeForeground", "#FAF9F6")
+    root.option_add("*Button.relief", "groove")               # Soft relief for a rounded effect
+    root.option_add("*Button.borderWidth", 2)
+    root.option_add("*Button.padX", 10)                       # Add padding for a spacious feel
+    root.option_add("*Button.padY", 5)
+
+    # Global label styles
+    root.option_add("*Label.Font", label_font)
+    root.option_add("*Label.Background", "#FAF9F6")          # Match the background
+    root.option_add("*Label.Foreground", "black")
+
+    # Apply consistent padding and text alignment
+    root.option_add("*Button.anchor", "center")
+    root.option_add("*Label.anchor", "w")                    # Left-align labels
+
+    # Hover effect functions
+    def on_hover(event):
+        if event.widget.cget("bg") != unseen_logs_color:  # Don't override red color
+            event.widget.config(bg=hover_color)
+
+    def on_leave(event):
+        if event.widget.cget("bg") != unseen_logs_color:  # Don't override red color
+            event.widget.config(bg=accent_blue)
+
+    def on_click(event):
+        if event.widget.cget("bg") != unseen_logs_color:  # Don't override red color
+            event.widget.config(bg=accent_purple)
+        event.widget.invoke()  # Trigger the button's command
+
+    # Bind hover effects globally to all buttons
+    root.bind_class("Button", "<Enter>", on_hover)
+    root.bind_class("Button", "<Leave>", on_leave)
+    root.bind_class("Button", "<Button-1>", on_click)
+
+apply_global_styles(root)
+
+# Clear frame function
+def clear_frame():
+    for widget in root.winfo_children():
+        widget.destroy()
+
+# Exit program
+def exit_program():
+    root.destroy()
+
+# Get external IP address
+def get_ip_address():
+    try:
+        response = requests.get("https://api.ipify.org?format=json")
+        return response.json().get("ip", "Unknown IP")
+    except requests.exceptions.RequestException:
+        return "Unknown IP"
+
+# Get location from IP
+def get_location(ip):
+    try:
+        response = requests.get(f"http://ip-api.com/json/{ip}")
+        data = response.json()
+        if data["status"] == "success":
+            return {
+                "country": data.get("country", "Unknown"),
+                "state": data.get("regionName", "Unknown"),
+                "city": data.get("city", "Unknown")
+            }
+        else:
+            return {"country": "Unknown", "state": "Unknown", "city": "Unknown"}
+    except requests.exceptions.RequestException:
+        return {"country": "Unknown", "state": "Unknown", "city": "Unknown"}
+
+# Load users from JSON
+def load_users():
+    try:
+        with open(USER_FILE, "r") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return {}
+
+# Save users to JSON
+def save_users(users):
+    with open(USER_FILE, "w") as file:
+        json.dump(users, file, indent=4)
+
+# Log failed login attempt
+def log_failed_attempt(username):
+    users = load_users()
+    ip_address = get_ip_address()
+    location = get_location(ip_address)
+    timestamp_utc = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")  # Corrected
+    timestamp_local = datetime.now().strftime("%Y-%m-%d %H:%M:%S Local")  # Corrected
+    
+    if username in users:
+        users[username]['logs'].append({
+            "keyword": "Failed Login",
+            "date": datetime.now().strftime("%Y-%m-%d"),  # Corrected
+            "time_utc": timestamp_utc,
+            "time_local": timestamp_local,
+            "ip_address": ip_address,
+            "location": location
+        })
+        # Mark logs as unseen
+        users[username]['logs_unseen'] = True
+        save_users(users)
+
+# Reset failed login attempts
+def reset_failed_attempts(username):
+    users = load_users()
+    if username in users:
+        users[username]['logs'] = [log for log in users[username]['logs'] if log['keyword'] != "Failed Login"]
+        save_users(users)
+
+# Log successful login attempt
+def log_successful_login(username):
+    users = load_users()
+    ip_address = get_ip_address()
+    location = get_location(ip_address)
+    timestamp_utc = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")  # Corrected
+    timestamp_local = datetime.now().strftime("%Y-%m-%d %H:%M:%S Local")  # Corrected
+    
+    if username in users:
+        users[username]['logs'].append({
+            "keyword": "Successful Login",
+            "date": datetime.now().strftime("%Y-%m-%d"),  # Corrected
+            "time_utc": timestamp_utc,
+            "time_local": timestamp_local,
+            "ip_address": ip_address,
+            "location": location
+        })
+        save_users(users)
+
+# Handle user login
+def handle_login(username, password):
+    global current_user, inactivity_timer
+    users = load_users()
+    
+    if username not in users:
+        log_failed_attempt(username)
+        messagebox.showerror("Error", "Invalid login credentials")
+        return
+
+    user_data = users[username]
+    
+    if bcrypt.checkpw(password.encode('utf-8'), user_data['password'].encode('utf-8')):
+        current_user = username
+        # reset_failed_attempts(username)
+        log_successful_login(username) 
+        reset_inactivity_timer()
+        dashboard_page()
+    else:
+        log_failed_attempt(username)
+        messagebox.showerror("Error", "Invalid login credentials")
+
+     
+
+# Reset inactivity timer
+def reset_inactivity_timer():
+    global inactivity_timer
+    if inactivity_timer:
+        root.after_cancel(inactivity_timer)
+    inactivity_timer = root.after(INACTIVITY_TIMEOUT, auto_logout)
+
+# Auto-logout after inactivity
+def auto_logout():
+    global current_user
+    if current_user:
+        messagebox.showinfo("Info", "You have been logged out due to inactivity.")
+        current_user = None
+        home_page()
+
+# Dashboard page
+def dashboard_page():
+    clear_frame()
+    users = load_users()
+    user_data = users.get(current_user, {})
+    
+    # Welcome message
+    welcome_message = f"{user_data.get('first_name', '')} {user_data.get('last_name', '')}'s HashHaven"
+    tk.Label(root, text=welcome_message, font=("Arial", 24)).pack(pady=20)
+    
+    # Profile Logs button is red when unseen, blue when seen
+    log_button_color = "#FF6F61" if user_data.get('logs_unseen', False) else "#A2D5F2"
+
+    # Frame for logs buttons
+    logs_frame = tk.Frame(root)
+    logs_frame.pack(pady=10)
+
+    # Profile Logs button
+    profile_logs_button = tk.Button(logs_frame, text="Profile Logs", command=logs_page, bg=log_button_color)
+    profile_logs_button.pack(side="left", padx=10)
+
+    # File Logs button
+    file_logs_button = tk.Button(logs_frame, text="File Logs", command=file_logs_page)
+    file_logs_button.pack(side="left", padx=10)
+
+    # Frame for Encrypt and Decrypt buttons
+    encrypt_decrypt_frame = tk.Frame(root)
+    encrypt_decrypt_frame.pack(pady=10)
+
+    # Encrypt button
+    encrypt_button = tk.Button(encrypt_decrypt_frame, text="Encrypt", command=encrypt_page)
+    encrypt_button.pack(side="left", padx=10)
+
+    # Decrypt button
+    decrypt_button = tk.Button(encrypt_decrypt_frame, text="Decrypt", command=decrypt_page)
+    decrypt_button.pack(side="left", padx=10)
+
+    # Profile button
+    profile_button = tk.Button(root, text="Profile", command=profile_page)
+    profile_button.pack(pady=10)
+    
+    # Logout button
+    logout_button = tk.Button(root, text="Logout", command=home_page)
+    logout_button.pack(pady=10)
+
+# File Log page
+def file_logs_page():
+    clear_frame()
+
+    # Logs title
+    tk.Label(root, text="File Logs", font=("Arial", 24)).pack(pady=20)
+
+    # Directory selection frame
+    directory_frame = tk.Frame(root)
+    directory_frame.pack(pady=10)
+
+    # Directory label
+    tk.Label(directory_frame, text="Directory:").pack(side="left")
+
+    # Directory text field
+    directory_entry = tk.Entry(directory_frame, width=50)
+    directory_entry.pack(side="left", padx=10)
+
+    # Load the last checked directory
+    users = load_users()
+    user_data = users.get(current_user, {})
+    last_checked_directory = user_data.get("last_checked_directory", "")
+    directory_entry.insert(0, last_checked_directory)
+
+    # Browse button
+    def browse_directory():
+        selected_directory = filedialog.askdirectory()
+        if selected_directory:
+            directory_entry.delete(0, tk.END)
+            directory_entry.insert(0, selected_directory)
+
+    browse_button = tk.Button(directory_frame, text="Browse", command=browse_directory)
+    browse_button.pack(side="left", padx=10)
+
+    # Ok button
+    def on_ok():
+        directory_path = directory_entry.get()
+        if directory_path:
+            results = check_file_integrity(directory_path)
+            update_table(results)
+        else:
+            messagebox.showerror("Error", "Please select or enter a directory path.")
+
+    ok_button = tk.Button(directory_frame, text="Ok", command=on_ok)
+    ok_button.pack(side="left", padx=10)
+
+    # Create a frame for the table with scrollbars
+    table_frame = tk.Frame(root)
+    table_frame.pack(pady=10, fill="both", expand=True)
+
+    # Create horizontal and vertical scrollbars
+    x_scroll = tk.Scrollbar(table_frame, orient="horizontal")
+    y_scroll = tk.Scrollbar(table_frame, orient="vertical")
+
+    # Logs table
+    columns = ("Integrity Result", "File Name", "Status", "Previous Hash", "Current Hash", "Last Checked")
+    tree = ttk.Treeview(table_frame, columns=columns, show="headings", 
+                        xscrollcommand=x_scroll.set, yscrollcommand=y_scroll.set)
+
+    for col in columns:
+        tree.heading(col, text=col)
+        tree.column(col, anchor="center", width=150)
+
+    # Configure scrollbars
+    x_scroll.config(command=tree.xview)
+    y_scroll.config(command=tree.yview)
+
+    # Pack tree and scrollbars
+    x_scroll.pack(side="bottom", fill="x")
+    y_scroll.pack(side="right", fill="y")
+    tree.pack(side="left", fill="both", expand=True)
+
+    # Configure tags for colors
+    tree.tag_configure("no_modifications", background="light green")
+    tree.tag_configure("changes_detected", background="light coral")
+    tree.tag_configure("separator", background="black", foreground="black", font=("Arial", 10, "bold"))
+
+    # Function to update the table with results
+    def update_table(results):
+
+        # Add a separator row to indicate the start of a new check
+        separator_values = ("─" * 20, "─" * 20, "─" * 20, "─" * 20, "─" * 20, "─" * 20)
+        tree.insert("", "end", values=separator_values, tags=("separator",))
+
+        # Do not clear the table; append new results
+        for result in results:
+            # Determine the tag based on the Integrity Result
+            if "No modifications" in result["Integrity Result"]:
+                tag = "no_modifications"
+            else:
+                tag = "changes_detected"
+
+            # Insert the result into the table with the appropriate tag
+            tree.insert("", "end", values=(
+                result["Integrity Result"],
+                result["File Name"],
+                result["Status"],
+                result["Previous Hash"],
+                result["Current Hash"],
+                result["Last Checked"]
+            ), tags=(tag))
+
+    # Load existing file logs when the page is opened
+    users = load_users()
+    user_data = users.get(current_user, {})
+    file_logs = user_data.get("file_logs", {})
+
+    # Convert file_logs dictionary to results format
+    existing_results = []
+    for file_path, file_data in file_logs.items():
+        file_name = os.path.basename(file_path)
+        existing_results.append({
+            "Integrity Result": "No modifications" if file_data.get("status") == "Unchanged" else "Changes detected",
+            "File Name": file_name,
+            "Status": file_data.get("status", "Unknown"),
+            "Previous Hash": file_data.get("hash", "N/A"),
+            "Current Hash": file_data.get("hash", "N/A"),
+            "Last Checked": file_data.get("last_checked", "N/A")
+        })
+
+    # Populate the table with existing file logs
+    update_table(existing_results)
+
+    # Export to CSV
+    def export_to_csv():
+        if not tree.get_children():
+            messagebox.showerror("Error", "No data to export.")
+            return
+
+        file_path = filedialog.asksaveasfilename(defaultextension=".csv", filetypes=[("CSV files", "*.csv")])
+        if file_path:
+            with open(file_path, mode="w", newline="") as file:
+                writer = csv.writer(file)
+                writer.writerow(columns)  # Write headers
+                for item in tree.get_children():
+                    writer.writerow(tree.item(item)["values"])
+
+    # Button frame for Back and Export buttons
+    button_frame = tk.Frame(root)
+    button_frame.pack(pady=10)
+
+    # Back button
+    back_button = tk.Button(button_frame, text="Back", command=dashboard_page)
+    back_button.pack(side="left", padx=10)
+
+    # Export button
+    export_button = tk.Button(button_frame, text="Export", command=export_to_csv)
+    export_button.pack(side="left", padx=10)
+
+def check_file_integrity(directory_path):
+    # Load the existing file integrity logs
+    users = load_users()
+    user_data = users.get(current_user, {})
+    file_logs = user_data.get("file_logs", {})
+
+    # Store the last checked directory
+    users[current_user]["last_checked_directory"] = directory_path
+    save_users(users)
+
+    # Dictionary to store current file hashes and statuses
+    current_hashes = {}
+    results = []
+
+    # Get current timestamp
+    current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    # Iterate through all files in the directory
+    for root_dir, _, files in os.walk(directory_path):
+        for file_name in files:
+            file_path = os.path.join(root_dir, file_name)
+
+            # Calculate the file's hash (SHA-256)
+            sha256_hash = hashlib.sha256()
+            try:
+                with open(file_path, "rb") as f:
+                    for byte_block in iter(lambda: f.read(4096), b""):
+                        sha256_hash.update(byte_block)
+                file_hash = sha256_hash.hexdigest()
+            except Exception as e:
+                print(f"Error reading file {file_path}: {e}")
+                continue
+
+            # Store the current hash
+            current_hashes[file_path] = file_hash
+
+            # Check if the file has been logged before
+            if file_path in file_logs:
+                # Ensure file_logs[file_path] is a dictionary
+                if isinstance(file_logs[file_path], dict):
+                    previous_hash = file_logs[file_path].get("hash", "N/A")
+                else:
+                    # If file_logs[file_path] is not a dictionary, reset it
+                    previous_hash = "N/A"
+                    file_logs[file_path] = {"hash": file_hash, "last_checked": current_time, "status": "New"}
+            else:
+                previous_hash = "N/A"
+
+            # Compare the current hash with the previous hash
+            if previous_hash != "N/A" and previous_hash != file_hash:
+                status = "Modified"
+                integrity_result = "Changes detected"
+            elif previous_hash == file_hash:
+                status = "Unchanged"
+                integrity_result = "No modifications"
+            else:
+                status = "New"
+                integrity_result = "Changes detected"
+
+            # Add result to the table data
+            results.append({
+                "Integrity Result": integrity_result,
+                "File Name": file_name,
+                "Status": status,
+                "Previous Hash": previous_hash,
+                "Current Hash": file_hash,
+                "Last Checked": current_time
+            })
+
+    # Check for deleted files
+    deleted_files = set(file_logs.keys()) - set(current_hashes.keys())
+    for deleted_file in deleted_files:
+        file_name = os.path.basename(deleted_file)
+        results.append({
+            "Integrity Result": "Changes detected",
+            "File Name": file_name,
+            "Status": "Deleted",
+            "Previous Hash": file_logs[deleted_file].get("hash", "N/A"),
+            "Current Hash": "N/A",
+            "Last Checked": current_time
+        })
+
+    # Update the file logs with the current hashes
+    users[current_user]["file_logs"] = {
+        file_path: {
+            "hash": current_hashes[file_path],
+            "last_checked": current_time,
+            "status": "Unchanged" if file_path in file_logs and file_logs[file_path].get("hash") == current_hashes[file_path] else "Modified"
+        }
+        for file_path in current_hashes
+    }
+    save_users(users)
+
+    return results
+
+# Profile page
+def profile_page():
+    clear_frame()
+    users = load_users()
+    user_data = users.get(current_user, {})
+    
+    # User details
+    tk.Label(root, text="Profile", font=("Arial", 24)).pack(pady=20)
+    tk.Label(root, text=f"First Name: {user_data.get('first_name', '')}").pack()
+    tk.Label(root, text=f"Last Name: {user_data.get('last_name', '')}").pack()
+    tk.Label(root, text=f"Username: {current_user}").pack()
+    
+    # Button frame for side-by-side alignment
+    button_frame = tk.Frame(root)
+    button_frame.pack(pady=20)
+    
+    # Back button (to dashboard)
+    back_button = tk.Button(button_frame, text="Back", command=dashboard_page)
+    back_button.pack(side="left", padx=10)
+    
+    # Logout button
+    logout_button = tk.Button(button_frame, text="Logout", command=home_page)
+    logout_button.pack(side="left", padx=10)
+
+def decrypt_page():
+    clear_frame()
+
+    # Decrypt title
+    tk.Label(root, text="Decrypt a File", font=("Arial", 24)).pack(pady=20)
+
+    # File selection frame
+    file_frame = tk.Frame(root)
+    file_frame.pack(pady=10)
+
+    # File label
+    tk.Label(file_frame, text="File:").pack(side="left")
+
+    # File text box
+    file_entry = tk.Entry(file_frame, width=50)
+    file_entry.pack(side="left", padx=10)
+
+    # Browse button
+    def browse_file():
+        file_path = filedialog.askopenfilename()
+        if file_path:
+            file_entry.delete(0, tk.END)
+            file_entry.insert(0, file_path)
+
+    browse_button = tk.Button(file_frame, text="Browse", command=browse_file)
+    browse_button.pack(side="left", padx=10)
+
+    # Key input frame
+    key_frame = tk.Frame(root)
+    key_frame.pack(pady=10)
+
+    # Key label
+    tk.Label(key_frame, text="Enter Key:").pack(side="left")
+
+    # Key text box
+    key_entry = tk.Entry(key_frame, width=50)
+    key_entry.pack(side="left", padx=10)
+
+    # Function to decrypt the file
+    def decrypt_file():
+        file_path = file_entry.get()
+        key = key_entry.get()
+
+        if not file_path:
+            messagebox.showerror("Error", "Please select a file to decrypt.")
+            return
+        if not key:
+            messagebox.showerror("Error", "Please enter the decryption key.")
+            return
+
+        try:
+            cipher = Fernet(key.encode('utf-8'))
+            with open(file_path, "rb") as f:
+                encrypted_data = f.read()
+            decrypted_data = cipher.decrypt(encrypted_data)
+
+            # Extract the original extension
+            original_extension = file_path.split(".")[-2]
+            decrypted_file_path = file_path.replace(".encrypted", "")
+
+            # Save the decrypted file with the original extension
+            # decrypted_file_path = decrypted_file_path.replace(original_extension, f"decrypted{original_extension}")
+            with open(decrypted_file_path, "wb") as f:
+                f.write(decrypted_data)
+
+            # Enable the download button
+            download_button.config(state="normal")
+            messagebox.showinfo("Success", "File decrypted successfully!")
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to decrypt file: {e}")
+
+    # Function to download the decrypted file
+    def download_decrypted_file():
+        file_path = file_entry.get()
+        if not file_path:
+            messagebox.showerror("Error", "No file to download.")
+            return
+
+        decrypted_file_path = file_path.replace(".encrypted", "")
+        original_extension = "." + decrypted_file_path.split(".")[-1]
+        #save_path = filedialog.asksaveasfilename(defaultextension=".decrypted", filetypes=[("Decrypted files", "*.decrypted")])
+        save_path = filedialog.asksaveasfilename(defaultextension=original_extension, filetypes=[("Original file type", f"*{original_extension}")])
+
+        if save_path:
+            try:
+                with open(decrypted_file_path, "rb") as f:
+                    data = f.read()
+                with open(save_path, "wb") as f:
+                    f.write(data)
+                messagebox.showinfo("Success", "File downloaded successfully!")
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to download file: {e}")
+
+    # Button frame
+    button_frame = tk.Frame(root)
+    button_frame.pack(pady=10)
+
+    # Back button
+    back_button = tk.Button(button_frame, text="Back", command=dashboard_page)
+    back_button.pack(side="left", padx=10)
+
+    # Decrypt button
+    decrypt_button = tk.Button(button_frame, text="Decrypt", command=decrypt_file)
+    decrypt_button.pack(side="left", padx=10)
+
+    # Download button
+    download_button = tk.Button(button_frame, text="Download", command=download_decrypted_file, state="disabled")
+    download_button.pack(side="left", padx=10)
+
+def encrypt_page():
+    clear_frame()
+
+    # Encrypt title
+    tk.Label(root, text="Encrypt a File", font=("Arial", 24)).pack(pady=20)
+
+    # File selection frame
+    file_frame = tk.Frame(root)
+    file_frame.pack(pady=10)
+
+    # File label
+    tk.Label(file_frame, text="File:").pack(side="left")
+
+    # File text box
+    file_entry = tk.Entry(file_frame, width=50)
+    file_entry.pack(side="left", padx=10)
+
+    # Browse button
+    def browse_file():
+        file_path = filedialog.askopenfilename()
+        if file_path:
+            file_entry.delete(0, tk.END)
+            file_entry.insert(0, file_path)
+
+    browse_button = tk.Button(file_frame, text="Browse", command=browse_file)
+    browse_button.pack(side="left", padx=10)
+
+    # Key display frame
+    key_frame = tk.Frame(root)
+    key_frame.pack(pady=10)
+
+    # Key label
+    tk.Label(key_frame, text="Your Key:").pack(side="left")
+
+    # Key text box
+    key_entry = tk.Entry(key_frame, width=50, state="readonly")
+    key_entry.pack(side="left", padx=10)
+
+    # Function to encrypt the file
+    def encrypt_file():
+        file_path = file_entry.get()
+        if not file_path:
+            messagebox.showerror("Error", "Please select a file to encrypt.")
+            return
+
+        # Generate a unique key for the file
+        key = Fernet.generate_key()
+        cipher = Fernet(key)
+
+        try:
+            with open(file_path, "rb") as f:
+                data = f.read()
+            encrypted_data = cipher.encrypt(data)
+
+            # Save the encrypted file with the original extension embedded
+            original_extension = os.path.splitext(file_path)[1]
+            encrypted_file_path = file_path + original_extension + ".encrypted"
+
+            with open(encrypted_file_path, "wb") as f:
+                f.write(encrypted_data)
+
+            # Display the key
+            key_entry.config(state="normal")
+            key_entry.delete(0, tk.END)
+            key_entry.insert(0, key.decode('utf-8'))
+            key_entry.config(state="readonly")
+
+            # Enable the download button
+            download_button.config(state="normal")
+            messagebox.showinfo("Success", "File encrypted successfully!")
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to encrypt file: {e}")
+
+    # Function to download the encrypted file
+    def download_encrypted_file():
+        file_path = file_entry.get()
+        if not file_path:
+            messagebox.showerror("Error", "No file to download.")
+            return
+
+        encrypted_file_path = file_path + ".encrypted"
+        save_path = filedialog.asksaveasfilename(defaultextension=".encrypted", filetypes=[("Encrypted files", "*.encrypted")])
+        if save_path:
+            try:
+                with open(encrypted_file_path, "rb") as f:
+                    data = f.read()
+                with open(save_path, "wb") as f:
+                    f.write(data)
+                messagebox.showinfo("Success", "File downloaded successfully!")
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to download file: {e}")
+
+    # Button frame
+    button_frame = tk.Frame(root)
+    button_frame.pack(pady=10)
+
+    # Back button
+    back_button = tk.Button(button_frame, text="Back", command=dashboard_page)
+    back_button.pack(side="left", padx=10)
+
+    # Encrypt button
+    encrypt_button = tk.Button(button_frame, text="Encrypt", command=encrypt_file)
+    encrypt_button.pack(side="left", padx=10)
+
+    # Download button
+    download_button = tk.Button(button_frame, text="Download", command=download_encrypted_file, state="disabled")
+    download_button.pack(side="left", padx=10)
+
+# Profile Logs page
+def logs_page():
+    clear_frame()
+    users = load_users()
+    user_data = users.get(current_user, {})
+    
+    # Reset the unseen logs flag
+    if current_user in users:
+        users[current_user]['logs_unseen'] = False
+        save_users(users)
+    
+    # Logs title
+    tk.Label(root, text="Logs", font=("Arial", 24)).pack(pady=20)
+    
+    # Create a frame for the table with scrollbars
+    frame = tk.Frame(root)
+    frame.pack(pady=10, fill="both", expand=True)
+    
+    # Create horizontal and vertical scrollbars
+    x_scroll = tk.Scrollbar(frame, orient="horizontal")
+    y_scroll = tk.Scrollbar(frame, orient="vertical")
+    
+    # Logs table
+    columns = ("Keyword", "Date", "Time (UTC)", "Time (Local)", "IP Address", "Location")
+    tree = ttk.Treeview(frame, columns=columns, show="headings", 
+                        xscrollcommand=x_scroll.set, yscrollcommand=y_scroll.set)
+    
+    for col in columns:
+        tree.heading(col, text=col)
+        tree.column(col, anchor="center", width=200)
+    
+    # Configure scrollbars
+    x_scroll.config(command=tree.xview)
+    y_scroll.config(command=tree.yview)
+    
+    # Pack tree and scrollbars
+    x_scroll.pack(side="bottom", fill="x")
+    y_scroll.pack(side="right", fill="y")
+    tree.pack(side="left", fill="both", expand=True)
+
+    # Configure tags for colors
+    tree.tag_configure("success", background="light green")  # Green for successful logins
+    tree.tag_configure("failure", background="light coral")  # Red for failed logins
+
+    # Populate table
+    for log in user_data.get('logs', []):
+        location = f"{log['location']['city']}, {log['location']['state']}, {log['location']['country']}"
+        
+        # Determine the tag based on the log keyword
+        if log['keyword'] == "Successful Login":
+            tag = "success"
+        elif log['keyword'] == "Failed Login":
+            tag = "failure"
+        else:
+            tag = ""  # No color for other log types
+
+        # Insert the log into the table with the appropriate tag
+        tree.insert("", "end", values=(
+            log['keyword'], 
+            log['date'], 
+            log['time_utc'], 
+            log['time_local'], 
+            log['ip_address'], 
+            location
+        ), tags=(tag))
+    
+    # Delete all logs button
+    delete_button = tk.Button(root, text="Delete All Logs", command=lambda: delete_all_logs(tree))
+    delete_button.pack(pady=10)
+    
+    # Back button
+    exit_button = tk.Button(root, text="Back", command=dashboard_page)
+    exit_button.pack(pady=10)
+
+# Delete all logs
+def delete_all_logs(tree):
+    if messagebox.askyesno("Confirm", "Are you sure you want to delete all logs?"):
+        users = load_users()
+        if current_user in users:
+            users[current_user]['logs'] = []
+            save_users(users)
+            for item in tree.get_children():
+                tree.delete(item)
+
+# Login page
+def login_page():
+    clear_frame()
+    tk.Label(root, text="HashHaven Login", font=("Arial", 24)).pack(pady=20)
+
+    tk.Label(root, text="Username:").pack()
+    username_entry = tk.Entry(root)
+    username_entry.pack()
+
+    tk.Label(root, text="Password:").pack()
+    password_entry = tk.Entry(root, show="*")
+    password_entry.pack()
+
+    def submit_login(event=None):  # Handles login on button click or Enter key
+        handle_login(username_entry.get(), password_entry.get())
+
+    # Bind Enter key to login
+    root.bind('<Return>', submit_login)
+
+    tk.Button(root, text="Login", command=submit_login).pack(pady=10)
+    tk.Button(root, text="Back", command=home_page).pack(pady=10)
+
+# Handle user sign-up
+def handle_signup(first_name, last_name, username, password, confirm_password):
+    users = load_users()
+    
+    if username in users:
+        messagebox.showerror("Error", "Username already taken")
+        return
+    
+    if password != confirm_password:
+        messagebox.showerror("Error", "Passwords do not match")
+        return
+    
+    hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt(12))
+    
+    users[username] = {
+        "first_name": first_name.capitalize(),
+        "last_name": last_name.capitalize(),
+        "password": hashed_password.decode('utf-8'),
+        "ip_address": get_ip_address(),
+        "logs": [],
+        "file_logs": {}  # Initialize file logs as an empty dictionary
+    }
+    save_users(users)
+    
+    messagebox.showinfo("Success", "Account created successfully!")
+    home_page()
+
+# Sign-up page
+def signup_page():
+    clear_frame()
+    tk.Label(root, text="HashHaven Sign Up", font=("Arial", 24)).pack(pady=20)
+
+    tk.Label(root, text="First Name:").pack()
+    first_name_entry = tk.Entry(root)
+    first_name_entry.pack()
+
+    tk.Label(root, text="Last Name:").pack()
+    last_name_entry = tk.Entry(root)
+    last_name_entry.pack()
+
+    tk.Label(root, text="Username (no spaces):").pack()
+    username_entry = tk.Entry(root)
+    username_entry.pack()
+
+    tk.Label(root, text="Password:").pack()
+    password_entry = tk.Entry(root, show="*")
+    password_entry.pack()
+
+    tk.Label(root, text="Repeat Password:").pack()
+    confirm_password_entry = tk.Entry(root, show="*")
+    confirm_password_entry.pack()
+
+    tk.Button(root, text="Create Account", command=lambda: handle_signup(
+        first_name_entry.get(),
+        last_name_entry.get(),
+        username_entry.get(),
+        password_entry.get(),
+        confirm_password_entry.get()
+    )).pack(pady=10)
+
+    tk.Button(root, text="Cancel", command=home_page).pack(pady=10)
+
+# Home page
+def home_page():
+    global current_user
+    if current_user:
+        users = load_users()
+        save_users(users)  # Save any pending changes
+    clear_frame()
+
+    # Load and resize the logo image
+    try:
+        # Load the image using PIL
+        image = Image.open(r"C:\Users\scar\Downloads\noBgHh.png")
+        new_height = 180  # Desired height
+        # Calculate new width to maintain aspect ratio
+        aspect_ratio = image.width / image.height
+        new_width = int(new_height * aspect_ratio)
+        # Resize the image
+        image = image.resize((new_width, new_height))  # Resize 
+        logo_image = ImageTk.PhotoImage(image)
+        logo_label = tk.Label(root, image=logo_image, bg="#FAF9F6")
+        logo_label.image = logo_image  # Keep a reference to avoid garbage collection
+        logo_label.pack(pady=20)
+    except Exception as e:
+        print(f"Error loading logo: {e}")
+        # Fallback to text if the image fails to load
+        tk.Label(root, text="HashHaven", font=("Arial", 24), bg="#FAF9F6").pack(pady=20)
+    
+    button_frame = tk.Frame(root)
+    button_frame.pack(pady=10)
+    
+    tk.Button(button_frame, text="Login", font=("Arial", 16), command=login_page).pack(side=tk.LEFT, padx=10)
+    tk.Button(button_frame, text="Sign Up", font=("Arial", 16), command=signup_page).pack(side=tk.LEFT, padx=10)
+    
+    tk.Button(root, text="Exit", font=("Arial", 16), command=exit_program).pack(pady=30)
+
+# Start app
+home_page()
+root.mainloop()
