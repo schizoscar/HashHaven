@@ -1,5 +1,5 @@
 ﻿import tkinter as tk
-from tkinter import messagebox, ttk, filedialog, PhotoImage
+from tkinter import messagebox, ttk, filedialog, PhotoImage, font
 import json
 import bcrypt
 import requests
@@ -36,22 +36,27 @@ def apply_global_styles(root):
     root.configure(bg="#FAF9F6")  # Cream/off-white background
 
     # Fonts
-    button_font = ("Segoe UI", 14)  # Modern font for buttons
-    label_font = ("Segoe UI", 12)   # Modern font for labels
+    button_font = ("System", 14)  # Modern font for buttons
+    label_font = ("System",12)   # Modern font for labels
+    entry_font = ("System", 12)   # Modern font for text boxes
 
     # Colors
     accent_blue = "#A2D5F2"        # Pastel blue
     hover_color = "#D6EAF8"        # Light pastel hover color
     accent_purple = "#C3B1E1"      # Pastel purple
     unseen_logs_color = "#FF6F61"  # Red for unseen logs
+    entry_bg = "#FAF9F6"           # Cream background for text boxes
+    entry_fg = "black"             # Text color for text boxes
+    label_fg = "#1F3B4D"
+    entry_border = "#A2D5F2"       # Border color for text boxes
 
     # Global button styles
     root.option_add("*Button.Font", button_font)
     root.option_add("*Button.Background", accent_blue)
-    root.option_add("*Button.Foreground", "black")
+    root.option_add("*Button.Foreground", "#1F3B4D")
     root.option_add("*Button.activeBackground", hover_color)  # Click effect
     root.option_add("*Button.activeForeground", "#FAF9F6")
-    root.option_add("*Button.relief", "groove")               # Soft relief for a rounded effect
+    root.option_add("*Button.relief", "raised")               # Soft relief for a rounded effect
     root.option_add("*Button.borderWidth", 2)
     root.option_add("*Button.padX", 10)                       # Add padding for a spacious feel
     root.option_add("*Button.padY", 5)
@@ -59,7 +64,17 @@ def apply_global_styles(root):
     # Global label styles
     root.option_add("*Label.Font", label_font)
     root.option_add("*Label.Background", "#FAF9F6")          # Match the background
-    root.option_add("*Label.Foreground", "black")
+    #root.option_add("*Label.Foreground", "black")
+    root.option_add("*Label.Foreground", label_fg)   
+
+    # Global text box (Entry) styles
+    root.option_add("*Entry.Font", entry_font)
+    root.option_add("*Entry.Background", entry_bg)           # Cream background
+    root.option_add("*Entry.Foreground", entry_fg)           # Black text
+    root.option_add("*Entry.borderWidth", 1)                 # Border width
+    root.option_add("*Entry.highlightThickness", 1)          # Border thickness
+    root.option_add("*Entry.highlightBackground", entry_border)  # Border color
+    root.option_add("*Entry.highlightColor", entry_border)   # Border color when focused
 
     # Apply consistent padding and text alignment
     root.option_add("*Button.anchor", "center")
@@ -226,7 +241,7 @@ def dashboard_page():
     
     # Welcome message
     welcome_message = f"{user_data.get('first_name', '')} {user_data.get('last_name', '')}'s HashHaven"
-    tk.Label(root, text=welcome_message, font=("Arial", 24)).pack(pady=20)
+    tk.Label(root, text=welcome_message, font=("Small Fonts", 24)).pack(pady=20)
     
     # Profile Logs button is red when unseen, blue when seen
     log_button_color = "#FF6F61" if user_data.get('logs_unseen', False) else "#A2D5F2"
@@ -268,7 +283,7 @@ def file_logs_page():
     clear_frame()
 
     # Logs title
-    tk.Label(root, text="File Logs", font=("Arial", 24)).pack(pady=20)
+    tk.Label(root, text="File Logs", font=("Small Fonts", 24)).pack(pady=20)
 
     # Directory selection frame
     directory_frame = tk.Frame(root)
@@ -306,7 +321,7 @@ def file_logs_page():
         else:
             messagebox.showerror("Error", "Please select or enter a directory path.")
 
-    ok_button = tk.Button(directory_frame, text="Ok", command=on_ok)
+    ok_button = tk.Button(directory_frame, text="Scan", command=on_ok)
     ok_button.pack(side="left", padx=10)
 
     # Create a frame for the table with scrollbars
@@ -514,7 +529,7 @@ def profile_page():
     user_data = users.get(current_user, {})
     
     # User details
-    tk.Label(root, text="Profile", font=("Arial", 24)).pack(pady=20)
+    tk.Label(root, text="My Profile", font=("Small Fonts", 24)).pack(pady=20)
     tk.Label(root, text=f"First Name: {user_data.get('first_name', '')}").pack()
     tk.Label(root, text=f"Last Name: {user_data.get('last_name', '')}").pack()
     tk.Label(root, text=f"Username: {current_user}").pack()
@@ -535,7 +550,7 @@ def decrypt_page():
     clear_frame()
 
     # Decrypt title
-    tk.Label(root, text="Decrypt a File", font=("Arial", 24)).pack(pady=20)
+    tk.Label(root, text="Decrypt a File", font=("Small Fonts", 24)).pack(pady=20)
 
     # File selection frame
     file_frame = tk.Frame(root)
@@ -587,42 +602,26 @@ def decrypt_page():
                 encrypted_data = f.read()
             decrypted_data = cipher.decrypt(encrypted_data)
 
-            # Extract the original extension
-            original_extension = file_path.split(".")[-2]
-            decrypted_file_path = file_path.replace(".encrypted", "")
+            # Extract the original file name and extension
+            file_name, _ = os.path.splitext(file_path)  # Split into name and extension
+            # Remove the ".encrypted" suffix
+            original_file_name = file_name.replace(".encrypted", "")
+            # Restore the original file name and extension
+            decrypted_file_path = original_file_name
 
-            # Save the decrypted file with the original extension
-            # decrypted_file_path = decrypted_file_path.replace(original_extension, f"decrypted{original_extension}")
+            # Save the decrypted file with the original name
             with open(decrypted_file_path, "wb") as f:
                 f.write(decrypted_data)
 
-            # Enable the download button
-            download_button.config(state="normal")
-            messagebox.showinfo("Success", "File decrypted successfully!")
+            # Show success message
+            messagebox.showinfo(
+                "Success",
+                "File decrypted and saved successfully!\n\n"
+                f"Decrypted file saved as: {os.path.basename(decrypted_file_path)}\n\n"
+                "Edit and enter the original file type."
+            )
         except Exception as e:
             messagebox.showerror("Error", f"Failed to decrypt file: {e}")
-
-    # Function to download the decrypted file
-    def download_decrypted_file():
-        file_path = file_entry.get()
-        if not file_path:
-            messagebox.showerror("Error", "No file to download.")
-            return
-
-        decrypted_file_path = file_path.replace(".encrypted", "")
-        original_extension = "." + decrypted_file_path.split(".")[-1]
-        #save_path = filedialog.asksaveasfilename(defaultextension=".decrypted", filetypes=[("Decrypted files", "*.decrypted")])
-        save_path = filedialog.asksaveasfilename(defaultextension=original_extension, filetypes=[("Original file type", f"*{original_extension}")])
-
-        if save_path:
-            try:
-                with open(decrypted_file_path, "rb") as f:
-                    data = f.read()
-                with open(save_path, "wb") as f:
-                    f.write(data)
-                messagebox.showinfo("Success", "File downloaded successfully!")
-            except Exception as e:
-                messagebox.showerror("Error", f"Failed to download file: {e}")
 
     # Button frame
     button_frame = tk.Frame(root)
@@ -636,15 +635,11 @@ def decrypt_page():
     decrypt_button = tk.Button(button_frame, text="Decrypt", command=decrypt_file)
     decrypt_button.pack(side="left", padx=10)
 
-    # Download button
-    download_button = tk.Button(button_frame, text="Download", command=download_decrypted_file, state="disabled")
-    download_button.pack(side="left", padx=10)
-
 def encrypt_page():
     clear_frame()
 
     # Encrypt title
-    tk.Label(root, text="Encrypt a File", font=("Arial", 24)).pack(pady=20)
+    tk.Label(root, text="Encrypt a File", font=("Small Fonts", 24)).pack(pady=20)
 
     # File selection frame
     file_frame = tk.Frame(root)
@@ -694,10 +689,12 @@ def encrypt_page():
                 data = f.read()
             encrypted_data = cipher.encrypt(data)
 
-            # Save the encrypted file with the original extension embedded
-            original_extension = os.path.splitext(file_path)[1]
-            encrypted_file_path = file_path + original_extension + ".encrypted"
+            # Get the file name and extension
+            file_name, file_extension = os.path.splitext(file_path)
+            # Construct the encrypted file path without double extensions
+            encrypted_file_path = file_name + ".encrypted"
 
+            # Save the encrypted file
             with open(encrypted_file_path, "wb") as f:
                 f.write(encrypted_data)
 
@@ -707,30 +704,14 @@ def encrypt_page():
             key_entry.insert(0, key.decode('utf-8'))
             key_entry.config(state="readonly")
 
-            # Enable the download button
-            download_button.config(state="normal")
-            messagebox.showinfo("Success", "File encrypted successfully!")
+            # Show success message
+            messagebox.showinfo(
+                "Success",
+                "File encrypted and downloaded successfully!\n\n"
+                "Don't forget to copy your secret key!"
+            )
         except Exception as e:
             messagebox.showerror("Error", f"Failed to encrypt file: {e}")
-
-    # Function to download the encrypted file
-    def download_encrypted_file():
-        file_path = file_entry.get()
-        if not file_path:
-            messagebox.showerror("Error", "No file to download.")
-            return
-
-        encrypted_file_path = file_path + ".encrypted"
-        save_path = filedialog.asksaveasfilename(defaultextension=".encrypted", filetypes=[("Encrypted files", "*.encrypted")])
-        if save_path:
-            try:
-                with open(encrypted_file_path, "rb") as f:
-                    data = f.read()
-                with open(save_path, "wb") as f:
-                    f.write(data)
-                messagebox.showinfo("Success", "File downloaded successfully!")
-            except Exception as e:
-                messagebox.showerror("Error", f"Failed to download file: {e}")
 
     # Button frame
     button_frame = tk.Frame(root)
@@ -744,10 +725,6 @@ def encrypt_page():
     encrypt_button = tk.Button(button_frame, text="Encrypt", command=encrypt_file)
     encrypt_button.pack(side="left", padx=10)
 
-    # Download button
-    download_button = tk.Button(button_frame, text="Download", command=download_encrypted_file, state="disabled")
-    download_button.pack(side="left", padx=10)
-
 # Profile Logs page
 def logs_page():
     clear_frame()
@@ -760,7 +737,7 @@ def logs_page():
         save_users(users)
     
     # Logs title
-    tk.Label(root, text="Logs", font=("Arial", 24)).pack(pady=20)
+    tk.Label(root, text="Profile Logs", font=("Small Fonts", 24)).pack(pady=20)
     
     # Create a frame for the table with scrollbars
     frame = tk.Frame(root)
@@ -835,7 +812,7 @@ def delete_all_logs(tree):
 # Login page
 def login_page():
     clear_frame()
-    tk.Label(root, text="HashHaven Login", font=("Arial", 24)).pack(pady=20)
+    tk.Label(root, text="HashHaven Login", font=("Small Fonts", 24)).pack(pady=20)
 
     tk.Label(root, text="Username:").pack()
     username_entry = tk.Entry(root)
@@ -884,7 +861,7 @@ def handle_signup(first_name, last_name, username, password, confirm_password):
 # Sign-up page
 def signup_page():
     clear_frame()
-    tk.Label(root, text="HashHaven Sign Up", font=("Arial", 24)).pack(pady=20)
+    tk.Label(root, text="HashHaven Sign Up", font=("Small Fonts", 24)).pack(pady=20)
 
     tk.Label(root, text="First Name:").pack()
     first_name_entry = tk.Entry(root)
@@ -946,10 +923,10 @@ def home_page():
     button_frame = tk.Frame(root)
     button_frame.pack(pady=10)
     
-    tk.Button(button_frame, text="Login", font=("Arial", 16), command=login_page).pack(side=tk.LEFT, padx=10)
-    tk.Button(button_frame, text="Sign Up", font=("Arial", 16), command=signup_page).pack(side=tk.LEFT, padx=10)
+    tk.Button(button_frame, text="Login", command=login_page).pack(side=tk.LEFT, padx=10)
+    tk.Button(button_frame, text="Sign Up", command=signup_page).pack(side=tk.LEFT, padx=10)
     
-    tk.Button(root, text="Exit", font=("Arial", 16), command=exit_program).pack(pady=30)
+    tk.Button(root, text="Exit", command=exit_program).pack(pady=30)
 
 # Start app
 home_page()
