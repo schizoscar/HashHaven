@@ -2,6 +2,11 @@
 # Set default behavior to automatically normalize line endings.
 ###############################################################################
 * text=auto
+*.py linguist-detectable=true
+*.json linguist-detectable=true
+*.sln linguist-vendored
+*.pyproj linguist-vendored
+*.spec linguist-vendored
 
 ###############################################################################
 # Set default behavior for command prompt diff.
