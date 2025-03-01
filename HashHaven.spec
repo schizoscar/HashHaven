@@ -5,8 +5,8 @@ a = Analysis(
     ['HashHaven.py'],
     pathex=[],
     binaries=[],
-    datas=[],
-    hiddenimports=[],
+    datas=[('C:\\Users\\scar\\Downloads\\-ASC\\HashHaven\\noBgHh.png', '.')],
+    hiddenimports=['PIL', 'PIL.Image', 'PIL.ImageTk'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -35,4 +35,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon=['C:\\Users\\scar\\Downloads\\-ASC\\HashHaven\\HHlogo1.ico'],
 )

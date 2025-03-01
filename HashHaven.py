@@ -5,6 +5,7 @@ import bcrypt
 import requests
 import os
 import hashlib
+import sys
 from datetime import datetime
 import csv
 from cryptography.fernet import Fernet
@@ -893,6 +894,16 @@ def signup_page():
 
     tk.Button(root, text="Cancel", command=home_page).pack(pady=10)
 
+# Function to get the correct image path
+def get_image_path():
+    # Check if running as a bundled exe
+    if getattr(sys, 'frozen', False):
+        base_path = sys._MEIPASS  # PyInstaller's temp folder
+    else:
+        base_path = os.path.dirname(__file__)  # Regular script path
+
+    return os.path.join(base_path, "noBgHh.png")
+
 # Home page
 def home_page():
     global current_user
@@ -903,8 +914,10 @@ def home_page():
 
     # Load and resize the logo image
     try:
+        # Construct the full path to the image
+        image_path = r"C:\Users\scar\Downloads\-ASC\HashHaven\noBgHh.png"
         # Load the image using PIL
-        image = Image.open(r"C:\Users\scar\Downloads\noBgHh.png")
+        image = Image.open(image_path)
         new_height = 180  # Desired height
         # Calculate new width to maintain aspect ratio
         aspect_ratio = image.width / image.height
@@ -920,13 +933,21 @@ def home_page():
         # Fallback to text if the image fails to load
         tk.Label(root, text="HashHaven", font=("Arial", 24), bg="#FAF9F6").pack(pady=20)
     
+    # Button frame for Login and Sign Up buttons
     button_frame = tk.Frame(root)
     button_frame.pack(pady=10)
     
-    tk.Button(button_frame, text="Login", command=login_page).pack(side=tk.LEFT, padx=10)
-    tk.Button(button_frame, text="Sign Up", command=signup_page).pack(side=tk.LEFT, padx=10)
+    # Login button
+    login_button = tk.Button(button_frame, text="Login", command=login_page)
+    login_button.pack(side=tk.LEFT, padx=10)
     
-    tk.Button(root, text="Exit", command=exit_program).pack(pady=30)
+    # Sign Up button
+    signup_button = tk.Button(button_frame, text="Sign Up", command=signup_page)
+    signup_button.pack(side=tk.LEFT, padx=10)
+    
+    # Exit button
+    exit_button = tk.Button(root, text="Exit", command=exit_program)
+    exit_button.pack(pady=30)
 
 # Start app
 home_page()
