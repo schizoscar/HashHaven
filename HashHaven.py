@@ -10,6 +10,7 @@ from datetime import datetime
 import csv
 from cryptography.fernet import Fernet
 from PIL import Image, ImageTk
+import re  
 
 # Constants
 DATA_DIR = "data"
@@ -836,16 +837,31 @@ def login_page():
 def handle_signup(first_name, last_name, username, password, confirm_password):
     users = load_users()
     
+    # Check if username is already taken
     if username in users:
         messagebox.showerror("Error", "Username already taken")
         return
     
+    # Check if passwords match
     if password != confirm_password:
         messagebox.showerror("Error", "Passwords do not match")
         return
     
+    # Validate password strength
+    if not re.match(r"^(?=.*[A-Z])(?=.*\d)(?=.*\W).+$", password):
+        messagebox.showerror(
+            "Error",
+            "Password must contain at least:\n"
+            "- 1 symbol (e.g., !@#$%^&*)\n"
+            "- 1 capital letter\n"
+            "- 1 number"
+        )
+        return
+    
+    # Hash the password
     hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt(12))
     
+    # Save user data
     users[username] = {
         "first_name": first_name.capitalize(),
         "last_name": last_name.capitalize(),
@@ -856,6 +872,7 @@ def handle_signup(first_name, last_name, username, password, confirm_password):
     }
     save_users(users)
     
+    # Show success message
     messagebox.showinfo("Success", "Account created successfully!")
     home_page()
 
