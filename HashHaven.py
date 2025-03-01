@@ -359,7 +359,6 @@ def file_logs_page():
 
     # Function to update the table with results
     def update_table(results):
-
         # Add a separator row to indicate the start of a new check
         separator_values = ("─" * 20, "─" * 20, "─" * 20, "─" * 20, "─" * 20, "─" * 20)
         tree.insert("", "end", values=separator_values, tags=("separator",))
@@ -411,11 +410,18 @@ def file_logs_page():
 
         file_path = filedialog.asksaveasfilename(defaultextension=".csv", filetypes=[("CSV files", "*.csv")])
         if file_path:
-            with open(file_path, mode="w", newline="") as file:
-                writer = csv.writer(file)
-                writer.writerow(columns)  # Write headers
-                for item in tree.get_children():
-                    writer.writerow(tree.item(item)["values"])
+            try:
+                with open(file_path, mode="w", newline="", encoding="utf-8") as file:
+                    writer = csv.writer(file)
+                    writer.writerow(columns)  # Write headers
+                    for item in tree.get_children():
+                        values = tree.item(item)["values"]
+                        # Skip separator rows (rows with all dashes)
+                        if not all(value == "─" * 20 for value in values):
+                            writer.writerow(values)
+                messagebox.showinfo("Success", "File exported successfully!")
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to export file: {e}")
 
     # Button frame for Back and Export buttons
     button_frame = tk.Frame(root)
