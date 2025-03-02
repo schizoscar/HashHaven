@@ -1002,23 +1002,86 @@
     "johndoe": {
         "first_name": "John",
         "last_name": "Doe",
-        "password": "$2b$12$8/NZxd1q/QN.a7fQ5Azn6uh04XMBMnoyQAHqO9PeWbcpUTO6RtysW",
+        "password": "$2b$12$dZFS5ikUlccuvePo9ww3belhwDubByzVBth9Ab.gCymuxa3mulZZm",
         "ip_address": "202.184.121.6",
-        "logs": [],
+        "logs": [
+            {
+                "keyword": "Successful Login",
+                "date": "2025-03-01",
+                "time_utc": "2025-03-01 14:22:20 UTC",
+                "time_local": "2025-03-01 22:22:20 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-03-01",
+                "time_utc": "2025-03-01 14:37:22 UTC",
+                "time_local": "2025-03-01 22:37:22 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Failed Login",
+                "date": "2025-03-01",
+                "time_utc": "2025-03-01 14:54:56 UTC",
+                "time_local": "2025-03-01 22:54:56 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                }
+            },
+            {
+                "keyword": "Failed Login",
+                "date": "2025-03-02",
+                "time_utc": "2025-03-02 07:41:16 UTC",
+                "time_local": "2025-03-02 15:41:16 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                },
+                "hash": "d2b29f717fd05d1e928bc670613cc233daee1079237a2e441e99437da5db6c42"
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-03-02",
+                "time_utc": "2025-03-02 07:41:19 UTC",
+                "time_local": "2025-03-02 15:41:19 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                },
+                "hash": "3e6e1385e4fb5d9866d749ee527348db34917e2bb9025fade5bc6de9719df0c7"
+            }
+        ],
         "file_logs": {
             "C:/Users/scar/Downloads/piano\\Gaspard de la nuit.pdf": {
                 "hash": "b274e1d6584dfafd82996de64e92b73f1f0fc9c92265c32261693c0a8c3b1203",
-                "last_checked": "2025-03-01 21:17:49",
+                "last_checked": "2025-03-01 22:19:41",
                 "status": "Unchanged"
             },
             "C:/Users/scar/Downloads/piano\\Misty.pdf": {
                 "hash": "eeb3a6c81ea591e428d822dc35c743b508d4a5ef9e23464051c80488b5e3999b",
-                "last_checked": "2025-03-01 21:17:49",
+                "last_checked": "2025-03-01 22:19:41",
                 "status": "Unchanged"
             },
             "C:/Users/scar/Downloads/piano\\Trois Nouvelles Etudes, No.1.pdf": {
                 "hash": "2b8d34af69854d31d46c765fc0a97dc69962854dc12bcc9e6c37a4250047a8af",
-                "last_checked": "2025-03-01 21:17:49",
+                "last_checked": "2025-03-01 22:19:41",
                 "status": "Unchanged"
             }
         },

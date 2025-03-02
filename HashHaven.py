@@ -149,23 +149,32 @@ def save_users(users):
     with open(USER_FILE, "w") as file:
         json.dump(users, file, indent=4)
 
+# Calculate hash of a log entry
+def calculate_log_hash(log_entry):
+    # Convert log entry to a JSON string and hash it
+    log_string = json.dumps(log_entry, sort_keys=True)  # Ensure consistent order
+    return hashlib.sha256(log_string.encode()).hexdigest()
+
 # Log failed login attempt
 def log_failed_attempt(username):
     users = load_users()
     ip_address = get_ip_address()
     location = get_location(ip_address)
-    timestamp_utc = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")  # Corrected
-    timestamp_local = datetime.now().strftime("%Y-%m-%d %H:%M:%S Local")  # Corrected
+    timestamp_utc = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+    timestamp_local = datetime.now().strftime("%Y-%m-%d %H:%M:%S Local")
     
     if username in users:
-        users[username]['logs'].append({
+        log_entry = {
             "keyword": "Failed Login",
-            "date": datetime.now().strftime("%Y-%m-%d"),  # Corrected
+            "date": datetime.now().strftime("%Y-%m-%d"),
             "time_utc": timestamp_utc,
             "time_local": timestamp_local,
             "ip_address": ip_address,
             "location": location
-        })
+        }
+        # Add hash to the log entry
+        log_entry["hash"] = calculate_log_hash(log_entry)
+        users[username]['logs'].append(log_entry)
         # Mark logs as unseen
         users[username]['logs_unseen'] = True
         save_users(users)
@@ -182,19 +191,35 @@ def log_successful_login(username):
     users = load_users()
     ip_address = get_ip_address()
     location = get_location(ip_address)
-    timestamp_utc = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")  # Corrected
-    timestamp_local = datetime.now().strftime("%Y-%m-%d %H:%M:%S Local")  # Corrected
+    timestamp_utc = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+    timestamp_local = datetime.now().strftime("%Y-%m-%d %H:%M:%S Local")
     
     if username in users:
-        users[username]['logs'].append({
+        log_entry = {
             "keyword": "Successful Login",
-            "date": datetime.now().strftime("%Y-%m-%d"),  # Corrected
+            "date": datetime.now().strftime("%Y-%m-%d"),
             "time_utc": timestamp_utc,
             "time_local": timestamp_local,
             "ip_address": ip_address,
             "location": location
-        })
+        }
+        # Add hash to the log entry
+        log_entry["hash"] = calculate_log_hash(log_entry)
+        users[username]['logs'].append(log_entry)
         save_users(users)
+
+# Verify log integrity
+def verify_log_integrity(username):
+    users = load_users()
+    if username in users:
+        for log_entry in users[username]['logs']:
+            original_hash = log_entry.pop("hash")  # Remove hash for recalculation
+            calculated_hash = calculate_log_hash(log_entry)
+            if original_hash != calculated_hash:
+                print(f"Log tampering detected for user {username}: {log_entry}")
+                return False
+            log_entry["hash"] = original_hash  # Restore hash
+    return True
 
 # Handle user login
 def handle_login(username, password):
