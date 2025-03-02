@@ -211,21 +211,31 @@ def log_successful_login(username):
 # Verify log integrity
 def verify_log_integrity(username):
     users = load_users()
+    tampered_logs = []
+    
     if username in users:
         for log_entry in users[username]['logs']:
+            # Skip if the log entry doesn't have a "hash" field
+            if "hash" not in log_entry:
+                # Calculate the hash and add it to the log entry
+                log_entry["hash"] = calculate_log_hash(log_entry)
+                continue
+            
+            # Verify the hash
             original_hash = log_entry.pop("hash")  # Remove hash for recalculation
             calculated_hash = calculate_log_hash(log_entry)
             if original_hash != calculated_hash:
-                print(f"Log tampering detected for user {username}: {log_entry}")
-                return False
+                tampered_logs.append(log_entry)  # Add tampered log to the list
             log_entry["hash"] = original_hash  # Restore hash
-    return True
+    
+    return tampered_logs if tampered_logs else None
 
 # Handle user login
 def handle_login(username, password):
     global current_user, inactivity_timer
     users = load_users()
     
+    # Check if username exists
     if username not in users:
         log_failed_attempt(username)
         messagebox.showerror("Error", "Invalid login credentials")
@@ -233,13 +243,23 @@ def handle_login(username, password):
 
     user_data = users[username]
     
+    # Verify password
     if bcrypt.checkpw(password.encode('utf-8'), user_data['password'].encode('utf-8')):
         current_user = username
-        # reset_failed_attempts(username)
-        log_successful_login(username) 
+        
+        # Check for log tampering
+        tampered_logs = verify_log_integrity(username)
+        if tampered_logs:
+            # Store tampered logs for display on the dashboard
+            users[username]['tampered_logs'] = tampered_logs
+            save_users(users)
+        
+        # Log successful login
+        log_successful_login(username)
         reset_inactivity_timer()
-        dashboard_page()
+        dashboard_page()  # Redirect to dashboard
     else:
+        # Log failed login attempt
         log_failed_attempt(username)
         messagebox.showerror("Error", "Invalid login credentials")
 
@@ -269,6 +289,20 @@ def dashboard_page():
     # Welcome message
     welcome_message = f"{user_data.get('first_name', '')} {user_data.get('last_name', '')}'s HashHaven"
     tk.Label(root, text=welcome_message, font=("Small Fonts", 24)).pack(pady=20)
+    
+    # Check for tampered logs
+    if 'tampered_logs' in user_data and user_data['tampered_logs']:
+        tampered_logs = user_data['tampered_logs']
+        alert_message = "Warning: The following logs have been tampered with:\n\n"
+        for log in tampered_logs:
+            alert_message += f"- {log['keyword']} on {log['date']} at {log['time_local']} (IP: {log['ip_address']})\n"
+        
+        # Display the alert
+        tk.Label(root, text=alert_message, fg="red", font=("Arial", 12), wraplength=400).pack(pady=10)
+        
+        # Clear the tampered logs after displaying the alert
+        users[current_user].pop('tampered_logs', None)
+        save_users(users)
     
     # Profile Logs button is red when unseen, blue when seen
     log_button_color = "#FF6F61" if user_data.get('logs_unseen', False) else "#A2D5F2"
