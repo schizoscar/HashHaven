@@ -291,7 +291,7 @@ def dashboard_page():
     tk.Label(root, text=welcome_message, font=("Small Fonts", 24)).pack(pady=20)
     
     # Check for tampered logs
-    has_tampered_logs = any(log.get('tampered', False) for log in user_data.get('logs', []))
+    has_tampered_logs = 'tampered_logs' in user_data and user_data['tampered_logs']
     
     # Display a warning message if logs have been tampered with
     if has_tampered_logs:
@@ -792,9 +792,10 @@ def logs_page():
     users = load_users()
     user_data = users.get(current_user, {})
     
-    # Reset the unseen logs flag
+    # Reset the unseen logs flag and clear tampered logs
     if current_user in users:
         users[current_user]['logs_unseen'] = False
+        users[current_user].pop('tampered_logs', None)  # Clear tampered logs
         save_users(users)
     
     # Logs title

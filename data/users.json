@@ -1149,7 +1149,7 @@
                 "hash": "b8fcff8ec54c48fefe9d80aee40bbf0b98a5ed11b30a91119235cd366d575988"
             },
             {
-                "keyword": "Successful Login",
+                "keyword": "Failed Login",
                 "date": "2025-03-02",
                 "time_utc": "2025-03-02 09:40:49 UTC",
                 "time_local": "2025-03-02 17:40:49 Local",
@@ -1159,34 +1159,34 @@
                     "state": "Selangor",
                     "city": "Petaling Jaya"
                 },
-                "hash": "e9d39173d11ee990a9443b8bf54b0043fc3d976e88623bbef74bae62bd2446b4",
-                "tampered": true
-            },
-            {
-                "keyword": "Failed Login",
-                "date": "2025-03-02",
-                "time_utc": "2025-03-02 09:42:28 UTC",
-                "time_local": "2025-03-02 17:42:28 Local",
-                "ip_address": "202.184.121.6",
-                "location": {
-                    "country": "Malaysia",
-                    "state": "Selangor",
-                    "city": "Petaling Jaya"
-                },
-                "hash": "a6ab33173d8922e19f36ab5bb241e089914b87c57a2a2e570c900cf34b5f6732"
+                "hash": "e9d39173d11ee990a9443b8bf54b0043fc3d976e88623bbef74bae62bd2446b4"
             },
             {
                 "keyword": "Successful Login",
                 "date": "2025-03-02",
-                "time_utc": "2025-03-02 09:42:34 UTC",
-                "time_local": "2025-03-02 17:42:34 Local",
+                "time_utc": "2025-03-02 09:46:46 UTC",
+                "time_local": "2025-03-02 17:46:46 Local",
                 "ip_address": "202.184.121.6",
                 "location": {
                     "country": "Malaysia",
                     "state": "Selangor",
                     "city": "Petaling Jaya"
                 },
-                "hash": "3860f3dfc788dd4b26819fdbc5e8fd858d56c201122177cf9faf5bc95a2b5eee"
+                "hash": "e5a791a8019ce9c24b25d6e198384a80126beb8a95f45796be69a3f96c382bed",
+                "tampered": true
+            },
+            {
+                "keyword": "Successful Login",
+                "date": "2025-03-02",
+                "time_utc": "2025-03-02 09:47:03 UTC",
+                "time_local": "2025-03-02 17:47:03 Local",
+                "ip_address": "202.184.121.6",
+                "location": {
+                    "country": "Malaysia",
+                    "state": "Selangor",
+                    "city": "Petaling Jaya"
+                },
+                "hash": "e01303702c0001277f11407f0bfcdc202b95426d380dd104fd9d59646fb88da8"
             }
         ],
         "file_logs": {
@@ -1207,21 +1207,6 @@
             }
         },
         "logs_unseen": false,
-        "last_checked_directory": "C:/Users/scar/Downloads/piano",
-        "tampered_logs": [
-            {
-                "keyword": "Failed Login",
-                "date": "2025-03-02",
-                "time_utc": "2025-03-02 08:37:54 UTC",
-                "time_local": "2025-03-02 16:37:54 Local",
-                "ip_address": "202.184.121.6",
-                "location": {
-                    "country": "Malaysia",
-                    "state": "Selangor",
-                    "city": "Petaling Jaya"
-                },
-                "hash": "f7f7da3de17c6172b413cf1ada03faefe548b54c83b143978767c14f42127db3"
-            }
-        ]
+        "last_checked_directory": "C:/Users/scar/Downloads/piano"
     }
 }
