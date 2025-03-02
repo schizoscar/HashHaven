@@ -235,7 +235,6 @@ def handle_login(username, password):
     global current_user, inactivity_timer
     users = load_users()
     
-    # Check if username exists
     if username not in users:
         log_failed_attempt(username)
         messagebox.showerror("Error", "Invalid login credentials")
@@ -243,15 +242,16 @@ def handle_login(username, password):
 
     user_data = users[username]
     
-    # Verify password
     if bcrypt.checkpw(password.encode('utf-8'), user_data['password'].encode('utf-8')):
         current_user = username
         
         # Check for log tampering
         tampered_logs = verify_log_integrity(username)
         if tampered_logs:
-            # Store tampered logs for display on the dashboard
-            users[username]['tampered_logs'] = tampered_logs
+            # Mark tampered logs with the 'tampered' flag
+            for log in users[username]['logs']:
+                if log in tampered_logs:
+                    log['tampered'] = True
             save_users(users)
         
         # Log successful login
@@ -291,21 +291,15 @@ def dashboard_page():
     tk.Label(root, text=welcome_message, font=("Small Fonts", 24)).pack(pady=20)
     
     # Check for tampered logs
-    if 'tampered_logs' in user_data and user_data['tampered_logs']:
-        tampered_logs = user_data['tampered_logs']
-        alert_message = "Warning: The following logs have been tampered with:\n\n"
-        for log in tampered_logs:
-            alert_message += f"- {log['keyword']} on {log['date']} at {log['time_local']} (IP: {log['ip_address']})\n"
-        
-        # Display the alert
-        tk.Label(root, text=alert_message, fg="red", font=("Arial", 12), wraplength=400).pack(pady=10)
-        
-        # Clear the tampered logs after displaying the alert
-        users[current_user].pop('tampered_logs', None)
-        save_users(users)
+    has_tampered_logs = any(log.get('tampered', False) for log in user_data.get('logs', []))
     
-    # Profile Logs button is red when unseen, blue when seen
-    log_button_color = "#FF6F61" if user_data.get('logs_unseen', False) else "#A2D5F2"
+    # Display a warning message if logs have been tampered with
+    if has_tampered_logs:
+        warning_message = "Warning: Some logs have been tampered with. Please review the logs."
+        tk.Label(root, text=warning_message, fg="red", font=("Arial", 12), wraplength=400).pack(pady=10)
+    
+    # Profile Logs button is red if logs are unseen or tampered, blue otherwise
+    log_button_color = "#FF6F61" if user_data.get('logs_unseen', False) or has_tampered_logs else "#A2D5F2"
 
     # Frame for logs buttons
     logs_frame = tk.Frame(root)
@@ -835,22 +829,29 @@ def logs_page():
     # Configure tags for colors
     tree.tag_configure("success", background="light green")  # Green for successful logins
     tree.tag_configure("failure", background="light coral")  # Red for failed logins
+    tree.tag_configure("tampered", background="#FF6F61")     # Bright red for tampered logs
 
     # Populate table
     for log in user_data.get('logs', []):
         location = f"{log['location']['city']}, {log['location']['state']}, {log['location']['country']}"
         
-        # Determine the tag based on the log keyword
-        if log['keyword'] == "Successful Login":
+        # Determine the tag and keyword based on the log status
+        if log.get('tampered', False):  # Check if the log is marked as tampered
+            tag = "tampered"
+            keyword = "Tampered"  # Change the keyword to "Tampered"
+        elif log['keyword'] == "Successful Login":
             tag = "success"
+            keyword = log['keyword']
         elif log['keyword'] == "Failed Login":
             tag = "failure"
+            keyword = log['keyword']
         else:
             tag = ""  # No color for other log types
+            keyword = log['keyword']
 
-        # Insert the log into the table with the appropriate tag
+        # Insert the log into the table with the appropriate tag and keyword
         tree.insert("", "end", values=(
-            log['keyword'], 
+            keyword,  # Use the updated keyword for tampered logs
             log['date'], 
             log['time_utc'], 
             log['time_local'], 
