@@ -252,6 +252,8 @@ def handle_login(username, password):
             for log in users[username]['logs']:
                 if log in tampered_logs:
                     log['tampered'] = True
+            # Store tampered logs for display on the dashboard
+            users[username]['tampered_logs'] = tampered_logs
             save_users(users)
         
         # Log successful login
@@ -297,6 +299,15 @@ def dashboard_page():
     if has_tampered_logs:
         warning_message = "Warning: Some logs have been tampered with. Please review the logs."
         tk.Label(root, text=warning_message, fg="red", font=("Arial", 12), wraplength=400).pack(pady=10)
+        
+        # Add a "Dismiss" button to clear the tampering alert
+        def dismiss_alert():
+            users[current_user].pop('tampered_logs', None)
+            save_users(users)
+            dashboard_page()  # Refresh the dashboard
+        
+        dismiss_button = tk.Button(root, text="Dismiss", command=dismiss_alert)
+        dismiss_button.pack(pady=10)
     
     # Profile Logs button is red if logs are unseen or tampered, blue otherwise
     log_button_color = "#FF6F61" if user_data.get('logs_unseen', False) or has_tampered_logs else "#A2D5F2"
@@ -792,10 +803,9 @@ def logs_page():
     users = load_users()
     user_data = users.get(current_user, {})
     
-    # Reset the unseen logs flag and clear tampered logs
+    # Reset the unseen logs flag
     if current_user in users:
         users[current_user]['logs_unseen'] = False
-        users[current_user].pop('tampered_logs', None)  # Clear tampered logs
         save_users(users)
     
     # Logs title
