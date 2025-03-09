@@ -15,6 +15,7 @@ import re
 # Constants
 DATA_DIR = "data"
 USER_FILE = os.path.join(DATA_DIR, "users.json")
+KEY_FILE = os.path.join(DATA_DIR, "secret.key")  # File to store the encryption key
 LOGS_FILE = os.path.join(DATA_DIR, "logs.json")
 INACTIVITY_TIMEOUT = 5 * 60 * 1000  # 5 minutes in milliseconds
 
@@ -103,6 +104,47 @@ def apply_global_styles(root):
 
 apply_global_styles(root)
 
+'''
+def generate_and_save_key():
+    if not os.path.exists(KEY_FILE):
+        key = Fernet.generate_key()
+        with open(KEY_FILE, "wb") as key_file:
+            key_file.write(key)
+        print("Key generated and saved to:", KEY_FILE)
+    else:
+        print("Key already exists at:", KEY_FILE)
+
+# Run this once to generate the key
+generate_and_save_key()
+'''
+
+def load_key():
+    if not os.path.exists(KEY_FILE):
+        raise FileNotFoundError("Encryption key not found. Please generate the key first.")
+    with open(KEY_FILE, "rb") as key_file:
+        return key_file.read()
+
+'''
+    # Function to encrypt the users file
+def encrypt_users_file():
+    key = load_key()
+    cipher = Fernet(key)
+
+    # Load plaintext data
+    with open(USER_FILE, "r") as f:
+        plaintext_data = f.read()
+
+    # Encrypt the data
+    encrypted_data = cipher.encrypt(plaintext_data.encode("utf-8"))
+
+    # Save the encrypted data
+    with open(USER_FILE, "wb") as f:
+        f.write(encrypted_data)
+
+# Run this once to encrypt the users file
+encrypt_users_file()
+'''
+
 # Clear frame function
 def clear_frame():
     for widget in root.winfo_children():
@@ -136,18 +178,42 @@ def get_location(ip):
     except requests.exceptions.RequestException:
         return {"country": "Unknown", "state": "Unknown", "city": "Unknown"}
 
-# Load users from JSON
+# Function to load users (with decryption)
 def load_users():
-    try:
-        with open(USER_FILE, "r") as file:
-            return json.load(file)
-    except FileNotFoundError:
-        return {}
+    key = load_key()
+    if not os.path.exists(USER_FILE):
+        return {}  # Return an empty dict if the file doesn't exist
+    with open(USER_FILE, "rb") as f:
+        encrypted_data = f.read()
+    cipher = Fernet(key)
+    decrypted_data = cipher.decrypt(encrypted_data)
+    return json.loads(decrypted_data)
 
-# Save users to JSON
-def save_users(users):
-    with open(USER_FILE, "w") as file:
-        json.dump(users, file, indent=4)
+# Function to save users (with encryption)
+def save_users(users_data):
+    key = load_key()
+    cipher = Fernet(key)
+    encrypted_data = cipher.encrypt(json.dumps(users_data).encode("utf-8"))
+    with open(USER_FILE, "wb") as f:
+        f.write(encrypted_data)
+
+# Wrapper function to automatically handle user data
+def with_user_data(func):
+    """
+    A decorator to automatically handle loading and saving user data with encryption.
+    """
+    def wrapper(*args, **kwargs):
+        # Load and decrypt users
+        users = load_users()
+        
+        # Call the original function with the decrypted users
+        result = func(users, *args, **kwargs)
+        
+        # Save and encrypt users after the function completes
+        save_users(users)
+        
+        return result
+    return wrapper
 
 # Calculate hash of a log entry
 def calculate_log_hash(log_entry):
@@ -156,8 +222,9 @@ def calculate_log_hash(log_entry):
     return hashlib.sha256(log_string.encode()).hexdigest()
 
 # Log failed login attempt
-def log_failed_attempt(username):
-    users = load_users()
+@with_user_data
+def log_failed_attempt(users, username):
+    #users = load_users()
     ip_address = get_ip_address()
     location = get_location(ip_address)
     timestamp_utc = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
@@ -180,15 +247,17 @@ def log_failed_attempt(username):
         save_users(users)
 
 # Reset failed login attempts
-def reset_failed_attempts(username):
-    users = load_users()
+@with_user_data
+def reset_failed_attempts(users, username):
+    #users = load_users()
     if username in users:
         users[username]['logs'] = [log for log in users[username]['logs'] if log['keyword'] != "Failed Login"]
         save_users(users)
 
 # Log successful login attempt
-def log_successful_login(username):
-    users = load_users()
+@with_user_data
+def log_successful_login(users, username):
+    #users = load_users()
     ip_address = get_ip_address()
     location = get_location(ip_address)
     timestamp_utc = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
@@ -209,8 +278,9 @@ def log_successful_login(username):
         save_users(users)
 
 # Verify log integrity
-def verify_log_integrity(username):
-    users = load_users()
+@with_user_data
+def verify_log_integrity(users, username):
+    #users = load_users()
     tampered_logs = []
     
     if username in users:
@@ -231,9 +301,10 @@ def verify_log_integrity(username):
     return tampered_logs if tampered_logs else None
 
 # Handle user login
-def handle_login(username, password):
+@with_user_data
+def handle_login(users, username, password):
     global current_user, inactivity_timer
-    users = load_users()
+    #users = load_users()
     
     if username not in users:
         log_failed_attempt(username)
@@ -595,7 +666,8 @@ def check_file_integrity(directory_path):
     return results
 
 # Profile page
-def profile_page():
+@with_user_data
+def profile_page(users):
     clear_frame()
     users = load_users()
     user_data = users.get(current_user, {})
@@ -879,6 +951,15 @@ def logs_page():
     exit_button.pack(pady=10)
 
 # Delete all logs
+@with_user_data
+def delete_all_logs(users, tree):
+    if messagebox.askyesno("Confirm", "Are you sure you want to delete all logs?"):
+        users = load_users()
+        if current_user in users:
+            users[current_user]['logs'] = []
+            save_users(users)
+            for item in tree.get_children():
+                tree.delete(item)
 def delete_all_logs(tree):
     if messagebox.askyesno("Confirm", "Are you sure you want to delete all logs?"):
         users = load_users()
@@ -911,8 +992,9 @@ def login_page():
     tk.Button(root, text="Back", command=home_page).pack(pady=10)
 
 # Handle user sign-up
-def handle_signup(first_name, last_name, username, password, confirm_password):
-    users = load_users()
+@with_user_data
+def handle_signup(first_name, last_name, username, password, confirm_password, users):
+    #users = load_users()
     
     # Check if username is already taken
     if username in users:
