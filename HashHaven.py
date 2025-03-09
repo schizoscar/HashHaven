@@ -303,16 +303,40 @@ def verify_log_integrity(users, username):
 # Handle user login
 @with_user_data
 def handle_login(users, username, password):
-    global current_user, inactivity_timer
-    #users = load_users()
+    """
+    Handles user login with input validation and secure password verification.
     
-    if username not in users:
-        log_failed_attempt(username)
-        messagebox.showerror("Error", "Invalid login credentials")
+    Args:
+        users (dict): The dictionary of existing users loaded by the @with_user_data decorator.
+        username (str): The username entered by the user.
+        password (str): The password entered by the user.
+    """
+    global current_user, inactivity_timer
+
+    # Validate username format
+    if not re.match(r'^\w{3,20}$', username):  # Alphanumeric and underscores, 3-20 characters
+        messagebox.showerror(
+            "Error",
+            "Username must be 3-20 characters long and contain only letters, numbers, and underscores."
+        )
         return
 
+    # Validate password format
+    if not re.match(r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[\W_]).{8,}$', password):
+        messagebox.showerror(
+            "Error",
+            "Invalid Password"
+        )
+        return
+
+    # Check if username exists
+    if username not in users:
+        log_failed_attempt(username)
+        messagebox.showerror("Error", "Invalid login credentials.")
+        return
+
+    # Verify password
     user_data = users[username]
-    
     if bcrypt.checkpw(password.encode('utf-8'), user_data['password'].encode('utf-8')):
         current_user = username
         
@@ -334,9 +358,7 @@ def handle_login(users, username, password):
     else:
         # Log failed login attempt
         log_failed_attempt(username)
-        messagebox.showerror("Error", "Invalid login credentials")
-
-     
+        messagebox.showerror("Error", "Invalid login credentials.")
 
 # Reset inactivity timer
 def reset_inactivity_timer():
@@ -952,7 +974,7 @@ def logs_page():
 
 # Delete all logs
 @with_user_data
-def delete_all_logs(users, tree):
+def delete_all_logs(tree):
     if messagebox.askyesno("Confirm", "Are you sure you want to delete all logs?"):
         users = load_users()
         if current_user in users:
@@ -993,47 +1015,62 @@ def login_page():
 
 # Handle user sign-up
 @with_user_data
-def handle_signup(first_name, last_name, username, password, confirm_password, users):
-    #users = load_users()
-    
+def handle_signup(users, first_name, last_name, username, password, confirm_password):
+    # Validate first name and last name
+    if not first_name.strip() or not last_name.strip():
+        messagebox.showerror("Error", "First name and last name cannot be empty.")
+        return
+
+    # Validate username
+    if not re.match(r'^\w{3,20}$', username):  # Alphanumeric and underscores, 3-20 characters
+        messagebox.showerror(
+            "Error",
+            "Username must be 3-20 characters long and contain only letters, numbers, and underscores."
+        )
+        return
+
     # Check if username is already taken
     if username in users:
-        messagebox.showerror("Error", "Username already taken")
+        messagebox.showerror("Error", "Username already taken.")
         return
-    
-    # Check if passwords match
-    if password != confirm_password:
-        messagebox.showerror("Error", "Passwords do not match")
-        return
-    
+
     # Validate password strength
-    if not re.match(r"^(?=.*[A-Z])(?=.*\d)(?=.*\W).+$", password):
+    if not re.match(r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[\W_]).{8,}$', password):
         messagebox.showerror(
             "Error",
             "Password must contain at least:\n"
-            "- 1 symbol (e.g., !@#$%^&*)\n"
-            "- 1 capital letter\n"
-            "- 1 number"
+            "- 8 characters\n"
+            "- 1 uppercase letter\n"
+            "- 1 lowercase letter\n"
+            "- 1 number\n"
+            "- 1 special character (e.g., !@#$%^&*)"
         )
         return
-    
+
+    # Check if passwords match
+    if password != confirm_password:
+        messagebox.showerror("Error", "Passwords do not match.")
+        return
+
     # Hash the password
     hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt(12))
-    
+
     # Save user data
     users[username] = {
         "first_name": first_name.capitalize(),
         "last_name": last_name.capitalize(),
-        "password": hashed_password.decode('utf-8'),
-        "ip_address": get_ip_address(),
-        "logs": [],
+        "password": hashed_password.decode('utf-8'),  # Store the hashed password as a string
+        "ip_address": get_ip_address(),  # Log the user's IP address
+        "logs": [],  # Initialize logs as an empty list
         "file_logs": {}  # Initialize file logs as an empty dictionary
     }
+
+    # Save the updated users dictionary
     save_users(users)
-    
+
     # Show success message
     messagebox.showinfo("Success", "Account created successfully!")
-    home_page()
+    home_page()  # Redirect to the home page
 
 # Sign-up page
 def signup_page():
