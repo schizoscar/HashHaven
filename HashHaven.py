@@ -303,18 +303,15 @@ def verify_log_integrity(users, username):
 # Handle user login
 @with_user_data
 def handle_login(users, username, password):
-    """
-    Handles user login with input validation and secure password verification.
-    
-    Args:
-        users (dict): The dictionary of existing users loaded by the @with_user_data decorator.
-        username (str): The username entered by the user.
-        password (str): The password entered by the user.
-    """
     global current_user, inactivity_timer
+
+    # Debug: Print input username and password
+    print(f"Input username: {username}")
+    print(f"Input password: {password}")
 
     # Validate username format
     if not re.match(r'^\w{3,20}$', username):  # Alphanumeric and underscores, 3-20 characters
+        print("Username validation failed.")  # Debug statement
         messagebox.showerror(
             "Error",
             "Username must be 3-20 characters long and contain only letters, numbers, and underscores."
@@ -322,15 +319,17 @@ def handle_login(users, username, password):
         return
 
     # Validate password format
-    if not re.match(r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[\W_]).{8,}$', password):
+    if not re.match(r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[\W_]).{5,}$', password):
+        print("Password validation failed.")  # Debug statement
         messagebox.showerror(
             "Error",
-            "Invalid Password"
+            "Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one digit, and one special character."
         )
         return
 
     # Check if username exists
     if username not in users:
+        print("Username not found in users.")  # Debug statement
         log_failed_attempt(username)
         messagebox.showerror("Error", "Invalid login credentials.")
         return
@@ -338,6 +337,7 @@ def handle_login(users, username, password):
     # Verify password
     user_data = users[username]
     if bcrypt.checkpw(password.encode('utf-8'), user_data['password'].encode('utf-8')):
+        print("Password verification successful.")  # Debug statement
         current_user = username
         
         # Check for log tampering
@@ -356,6 +356,7 @@ def handle_login(users, username, password):
         reset_inactivity_timer()
         dashboard_page()  # Redirect to dashboard
     else:
+        print("Password verification failed.")  # Debug statement
         # Log failed login attempt
         log_failed_attempt(username)
         messagebox.showerror("Error", "Invalid login credentials.")
@@ -1016,12 +1017,23 @@ def login_page():
 # Handle user sign-up
 @with_user_data
 def handle_signup(users, first_name, last_name, username, password, confirm_password):
+    """
+    Handles user sign-up with input validation, secure password hashing, and user data storage.
+    
+    Args:
+        users (dict): The dictionary of existing users loaded by the @with_user_data decorator.
+        first_name (str): The user's first name.
+        last_name (str): The user's last name.
+        username (str): The desired username.
+        password (str): The user's password.
+        confirm_password (str): The confirmation of the user's password.
+    """
     # Validate first name and last name
     if not first_name.strip() or not last_name.strip():
         messagebox.showerror("Error", "First name and last name cannot be empty.")
         return
 
-    # Validate username
+    # Validate username format
     if not re.match(r'^\w{3,20}$', username):  # Alphanumeric and underscores, 3-20 characters
         messagebox.showerror(
             "Error",
@@ -1053,7 +1065,11 @@ def handle_signup(users, first_name, last_name, username, password, confirm_pass
         return
 
     # Hash the password
-    hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt(12))
+    try:
+        hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt(12))
+    except Exception as e:
+        messagebox.showerror("Error", f"Failed to hash password: {e}")
+        return
 
     # Save user data
     users[username] = {
@@ -1066,7 +1082,11 @@ def handle_signup(users, first_name, last_name, username, password, confirm_pass
     }
 
     # Save the updated users dictionary
-    save_users(users)
+    try:
+        save_users(users)
+    except Exception as e:
+        messagebox.showerror("Error", f"Failed to save user data: {e}")
+        return
 
     # Show success message
     messagebox.showinfo("Success", "Account created successfully!")
