@@ -19,6 +19,10 @@ KEY_FILE = os.path.join(DATA_DIR, "secret.key")  # File to store the encryption 
 LOGS_FILE = os.path.join(DATA_DIR, "logs.json")
 INACTIVITY_TIMEOUT = 5 * 60 * 1000  # 5 minutes in milliseconds
 
+# Define allowed file types and maximum file size (in bytes)
+ALLOWED_FILE_TYPES = [".txt", ".pdf", ".docx", ".xlsx", ".pptx", ".jpg", ".png", ".gif", ".mp3", ".mp4", ".zip", ".encrypted"]
+MAX_FILE_SIZE = 50 * 1024 * 1024  # 50 MB
+
 # Ensure data directory exists
 if not os.path.exists(DATA_DIR):
     os.makedirs(DATA_DIR)
@@ -254,7 +258,6 @@ def reset_failed_attempts(users, username):
         users[username]['logs'] = [log for log in users[username]['logs'] if log['keyword'] != "Failed Login"]
         save_users(users)
 
-# Log successful login attempt
 @with_user_data
 def log_successful_login(users, username):
     #users = load_users()
@@ -763,6 +766,18 @@ def decrypt_page():
             messagebox.showerror("Error", "Please enter the decryption key.")
             return
 
+        # Validate file type
+        file_extension = os.path.splitext(file_path)[1].lower()
+        if file_extension not in ALLOWED_FILE_TYPES:
+            messagebox.showerror("Error", f"File type not allowed. Only {', '.join(ALLOWED_FILE_TYPES)} files are allowed.")
+            return
+
+        # Validate file size
+        file_size = os.path.getsize(file_path)
+        if file_size > MAX_FILE_SIZE:
+            messagebox.showerror("Error", f"File size exceeds the maximum limit of {MAX_FILE_SIZE / (1024 * 1024)} MB.")
+            return
+
         try:
             cipher = Fernet(key.encode('utf-8'))
             with open(file_path, "rb") as f:
@@ -847,6 +862,18 @@ def encrypt_page():
             messagebox.showerror("Error", "Please select a file to encrypt.")
             return
 
+        # Validate file type
+        file_extension = os.path.splitext(file_path)[1].lower()
+        if file_extension not in ALLOWED_FILE_TYPES:
+            messagebox.showerror("Error", f"File type not allowed. Allowed types: {', '.join(ALLOWED_FILE_TYPES)}")
+            return
+
+        # Validate file size
+        file_size = os.path.getsize(file_path)
+        if file_size > MAX_FILE_SIZE:
+            messagebox.showerror("Error", f"File size exceeds the maximum limit of {MAX_FILE_SIZE / (1024 * 1024)} MB.")
+            return
+
         # Generate a unique key for the file
         key = Fernet.generate_key()
         cipher = Fernet(key)
@@ -893,9 +920,14 @@ def encrypt_page():
     encrypt_button.pack(side="left", padx=10)
 
 # Profile Logs page
-def logs_page():
+@with_user_data
+def logs_page(users):
     clear_frame()
-    users = load_users()
+    
+    # Debug: Print the current user and their data
+    print(f"Current user: {current_user}")
+    print(f"User data: {users.get(current_user, {})}")
+    
     user_data = users.get(current_user, {})
     
     # Reset the unseen logs flag
@@ -939,7 +971,18 @@ def logs_page():
 
     # Populate table
     for log in user_data.get('logs', []):
-        location = f"{log['location']['city']}, {log['location']['state']}, {log['location']['country']}"
+        # Debug: Print the log being processed
+        print(f"Processing log: {log}")
+        
+        # Handle location data
+        location = "Unknown"
+        if isinstance(log.get('location'), dict):  # Check if location is a dictionary
+            city = log['location'].get('city', 'Unknown')
+            state = log['location'].get('state', 'Unknown')
+            country = log['location'].get('country', 'Unknown')
+            location = f"{city}, {state}, {country}"
+        else:
+            location = str(log.get('location', 'Unknown'))  # Fallback for non-dictionary location data
         
         # Determine the tag and keyword based on the log status
         if log.get('tampered', False):  # Check if the log is marked as tampered
@@ -964,6 +1007,9 @@ def logs_page():
             log['ip_address'], 
             location
         ), tags=(tag))
+    
+    # Debug: Print the number of logs displayed
+    print(f"Number of logs displayed: {len(user_data.get('logs', []))}")
     
     # Delete all logs button
     delete_button = tk.Button(root, text="Delete All Logs", command=lambda: delete_all_logs(tree))
@@ -1047,11 +1093,11 @@ def handle_signup(users, first_name, last_name, username, password, confirm_pass
         return
 
     # Validate password strength
-    if not re.match(r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[\W_]).{8,}$', password):
+    if not re.match(r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[\W_]).{5,}$', password):
         messagebox.showerror(
             "Error",
             "Password must contain at least:\n"
-            "- 8 characters\n"
+            "- 5 characters\n"
             "- 1 uppercase letter\n"
             "- 1 lowercase letter\n"
             "- 1 number\n"
