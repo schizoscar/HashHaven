@@ -22,7 +22,7 @@
     <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="HashHaven.py" />
+    <Compile Include="HashHaven1.py" />
   </ItemGroup>
   <ItemGroup>
     <Interpreter Include="env\">
