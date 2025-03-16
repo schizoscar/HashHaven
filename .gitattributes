@@ -2,9 +2,10 @@
 # Set default behavior to automatically normalize line endings.
 ###############################################################################
 * text=auto
+
 # Ignore TeX and HTML in language stats
 *.html linguist-vendored
-*.tex linguist-detectable=false
+*.tex linguist-vendored
 
 # Ignore project/IDE files
 *.sln linguist-vendored
@@ -12,6 +13,9 @@
 
 # Ignore JSON data files
 *.json linguist-vendored
+
+# Ensure Python files are detected (optional)
+*.py linguist-detectable=true
 
 ###############################################################################
 # Set default behavior for command prompt diff.
