@@ -10,12 +10,19 @@
 # Ignore project/IDE files
 *.sln linguist-vendored
 *.pyproj linguist-vendored
+*.spec linguist-vendored
 
 # Ignore JSON data files
 *.json linguist-vendored
 
-# Ensure Python files are detected (optional)
-*.py linguist-detectable=true
+# Ignore image files
+*.ico linguist-vendored
+*.png linguist-vendored
+
+# Ignore build, data, and dist directories
+build/ linguist-vendored
+data/ linguist-vendored
+dist/ linguist-vendored
 
 ###############################################################################
 # Set default behavior for command prompt diff.

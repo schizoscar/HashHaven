@@ -6,7 +6,7 @@ import requests
 import os
 import hashlib
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 import csv
 from cryptography.fernet import Fernet
 from PIL import Image, ImageTk
@@ -16,7 +16,6 @@ import re
 DATA_DIR = "data"
 USER_FILE = os.path.join(DATA_DIR, "users.json")
 KEY_FILE = os.path.join(DATA_DIR, "secret.key")  # File to store the encryption key
-LOGS_FILE = os.path.join(DATA_DIR, "logs.json")
 INACTIVITY_TIMEOUT = 5 * 60 * 1000  # 5 minutes in milliseconds
 
 # Define allowed file types and maximum file size (in bytes)
@@ -182,73 +181,80 @@ def get_location(ip):
     except requests.exceptions.RequestException:
         return {"country": "Unknown", "state": "Unknown", "city": "Unknown"}
 
-# Function to load users (with decryption)
+# Load users with decryption
 def load_users():
-    key = load_key()
-    if not os.path.exists(USER_FILE):
-        return {}  # Return an empty dict if the file doesn't exist
-    with open(USER_FILE, "rb") as f:
-        encrypted_data = f.read()
-    cipher = Fernet(key)
-    decrypted_data = cipher.decrypt(encrypted_data)
-    return json.loads(decrypted_data)
+    try:
+        key = load_key()
+        if not os.path.exists(USER_FILE):
+            return {}  # Return an empty dict if the file doesn't exist
+        with open(USER_FILE, "rb") as f:
+            encrypted_data = f.read()
+        cipher = Fernet(key)
+        decrypted_data = cipher.decrypt(encrypted_data)
+        return json.loads(decrypted_data)
+    except Exception as e:
+        print(f"Error loading users: {e}")
+        return {}
 
-# Function to save users (with encryption)
+# Save users with encryption
 def save_users(users_data):
-    key = load_key()
-    cipher = Fernet(key)
-    encrypted_data = cipher.encrypt(json.dumps(users_data).encode("utf-8"))
-    with open(USER_FILE, "wb") as f:
-        f.write(encrypted_data)
+    try:
+        key = load_key()
+        cipher = Fernet(key)
+        encrypted_data = cipher.encrypt(json.dumps(users_data).encode("utf-8"))
+        with open(USER_FILE, "wb") as f:
+            f.write(encrypted_data)
+        print("Users saved successfully.")  # Debug statement
+    except Exception as e:
+        print(f"Error saving users: {e}")
 
-# Wrapper function to automatically handle user data
+# Wrapper function to handle user data
 def with_user_data(func):
-    """
-    A decorator to automatically handle loading and saving user data with encryption.
-    """
     def wrapper(*args, **kwargs):
-        # Load and decrypt users
         users = load_users()
-        
-        # Call the original function with the decrypted users
         result = func(users, *args, **kwargs)
-        
-        # Save and encrypt users after the function completes
         save_users(users)
-        
         return result
     return wrapper
 
 # Calculate hash of a log entry
 def calculate_log_hash(log_entry):
-    # Convert log entry to a JSON string and hash it
     log_string = json.dumps(log_entry, sort_keys=True)  # Ensure consistent order
     return hashlib.sha256(log_string.encode()).hexdigest()
 
 # Log failed login attempt
-@with_user_data
-def log_failed_attempt(users, username):
-    #users = load_users()
+def log_failed_attempt(username):
+    # Load users
+    users = load_users()
+    
+    # Get IP address and location
     ip_address = get_ip_address()
     location = get_location(ip_address)
-    timestamp_utc = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+    timestamp_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     timestamp_local = datetime.now().strftime("%Y-%m-%d %H:%M:%S Local")
     
-    if username in users:
-        log_entry = {
-            "keyword": "Failed Login",
-            "date": datetime.now().strftime("%Y-%m-%d"),
-            "time_utc": timestamp_utc,
-            "time_local": timestamp_local,
-            "ip_address": ip_address,
-            "location": location
-        }
-        # Add hash to the log entry
-        log_entry["hash"] = calculate_log_hash(log_entry)
-        users[username]['logs'].append(log_entry)
-        # Mark logs as unseen
-        users[username]['logs_unseen'] = True
-        save_users(users)
+    # Ensure the user exists in the users dictionary
+    if username not in users:
+        users[username] = {"logs": [], "logs_unseen": False, "password": ""}
+    
+    # Create log entry
+    log_entry = {
+        "keyword": "Failed Login",
+        "date": datetime.now().strftime("%Y-%m-%d"),
+        "time_utc": timestamp_utc,
+        "time_local": timestamp_local,
+        "ip_address": ip_address,
+        "location": location
+    }
+    log_entry["hash"] = calculate_log_hash(log_entry)
+    
+    # Append log entry to the user's logs
+    users[username]['logs'].append(log_entry)
+    users[username]['logs_unseen'] = True
+    
+    # Save the updated users dictionary
+    save_users(users)
+
 
 # Reset failed login attempts
 @with_user_data
@@ -258,27 +264,37 @@ def reset_failed_attempts(users, username):
         users[username]['logs'] = [log for log in users[username]['logs'] if log['keyword'] != "Failed Login"]
         save_users(users)
 
-@with_user_data
-def log_successful_login(users, username):
-    #users = load_users()
+# Log successful login
+def log_successful_login(username):
+    # Load users
+    users = load_users()
+    
+    # Get IP address and location
     ip_address = get_ip_address()
     location = get_location(ip_address)
-    timestamp_utc = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+    timestamp_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     timestamp_local = datetime.now().strftime("%Y-%m-%d %H:%M:%S Local")
     
-    if username in users:
-        log_entry = {
-            "keyword": "Successful Login",
-            "date": datetime.now().strftime("%Y-%m-%d"),
-            "time_utc": timestamp_utc,
-            "time_local": timestamp_local,
-            "ip_address": ip_address,
-            "location": location
-        }
-        # Add hash to the log entry
-        log_entry["hash"] = calculate_log_hash(log_entry)
-        users[username]['logs'].append(log_entry)
-        save_users(users)
+    # Ensure the user exists in the users dictionary
+    if username not in users:
+        users[username] = {"logs": [], "logs_unseen": False, "password": ""}
+    
+    # Create log entry
+    log_entry = {
+        "keyword": "Successful Login",
+        "date": datetime.now().strftime("%Y-%m-%d"),
+        "time_utc": timestamp_utc,
+        "time_local": timestamp_local,
+        "ip_address": ip_address,
+        "location": location
+    }
+    log_entry["hash"] = calculate_log_hash(log_entry)
+    
+    # Append log entry to the user's logs
+    users[username]['logs'].append(log_entry)
+    
+    # Save the updated users dictionary
+    save_users(users)
 
 # Verify log integrity
 @with_user_data
@@ -304,31 +320,24 @@ def verify_log_integrity(users, username):
     return tampered_logs if tampered_logs else None
 
 # Handle user login
-@with_user_data
-def handle_login(users, username, password):
-    global current_user, inactivity_timer
-
-    # Debug: Print input username and password
-    print(f"Input username: {username}")
-    print(f"Input password: {password}")
+def handle_login(username, password):
+    global current_user
 
     # Validate username format
     if not re.match(r'^\w{3,20}$', username):  # Alphanumeric and underscores, 3-20 characters
         print("Username validation failed.")  # Debug statement
-        messagebox.showerror(
-            "Error",
-            "Username must be 3-20 characters long and contain only letters, numbers, and underscores."
-        )
+        messagebox.showerror("Error", "Invalid username format.")
         return
 
     # Validate password format
     if not re.match(r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[\W_]).{5,}$', password):
         print("Password validation failed.")  # Debug statement
-        messagebox.showerror(
-            "Error",
-            "Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one digit, and one special character."
-        )
+        messagebox.showerror("Error", "Invalid password format.")
+        log_failed_attempt(username)
         return
+
+    # Load users
+    users = load_users()
 
     # Check if username exists
     if username not in users:
@@ -342,17 +351,6 @@ def handle_login(users, username, password):
     if bcrypt.checkpw(password.encode('utf-8'), user_data['password'].encode('utf-8')):
         print("Password verification successful.")  # Debug statement
         current_user = username
-        
-        # Check for log tampering
-        tampered_logs = verify_log_integrity(username)
-        if tampered_logs:
-            # Mark tampered logs with the 'tampered' flag
-            for log in users[username]['logs']:
-                if log in tampered_logs:
-                    log['tampered'] = True
-            # Store tampered logs for display on the dashboard
-            users[username]['tampered_logs'] = tampered_logs
-            save_users(users)
         
         # Log successful login
         log_successful_login(username)
@@ -920,14 +918,11 @@ def encrypt_page():
     encrypt_button.pack(side="left", padx=10)
 
 # Profile Logs page
-@with_user_data
-def logs_page(users):
+def logs_page():
     clear_frame()
     
-    # Debug: Print the current user and their data
-    print(f"Current user: {current_user}")
-    print(f"User data: {users.get(current_user, {})}")
-    
+    # Load users and get current user's data
+    users = load_users()
     user_data = users.get(current_user, {})
     
     # Reset the unseen logs flag
@@ -971,9 +966,6 @@ def logs_page(users):
 
     # Populate table
     for log in user_data.get('logs', []):
-        # Debug: Print the log being processed
-        print(f"Processing log: {log}")
-        
         # Handle location data
         location = "Unknown"
         if isinstance(log.get('location'), dict):  # Check if location is a dictionary
@@ -1007,9 +999,6 @@ def logs_page(users):
             log['ip_address'], 
             location
         ), tags=(tag))
-    
-    # Debug: Print the number of logs displayed
-    print(f"Number of logs displayed: {len(user_data.get('logs', []))}")
     
     # Delete all logs button
     delete_button = tk.Button(root, text="Delete All Logs", command=lambda: delete_all_logs(tree))
