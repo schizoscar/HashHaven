@@ -5,7 +5,7 @@
 
 # Ignore TeX and HTML in language stats
 *.html linguist-vendored
-*.tex linguist-vendored
+*.tex linguist-documentation
 
 # Ignore project/IDE files
 *.sln linguist-vendored

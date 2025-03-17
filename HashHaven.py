@@ -204,9 +204,8 @@ def save_users(users_data):
         encrypted_data = cipher.encrypt(json.dumps(users_data).encode("utf-8"))
         with open(USER_FILE, "wb") as f:
             f.write(encrypted_data)
-        print("Users saved successfully.")  # Debug statement
     except Exception as e:
-        print(f"Error saving users: {e}")
+        pass  # Silently handle the error without printing
 
 # Wrapper function to handle user data
 def with_user_data(func):
