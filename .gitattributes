@@ -3,9 +3,20 @@
 ###############################################################################
 * text=auto
 
-# Ignore TeX and HTML in language stats
+# Ignore HTML in language stats
 *.html linguist-vendored
+
+# Ignore TeX-related files in language stats
 *.tex linguist-vendored
+*.ltx linguist-vendored
+*.sty linguist-vendored
+*.cls linguist-vendored
+*.dtx linguist-vendored
+*.ins linguist-vendored
+
+docs/** linguist-vendored
+report/** linguist-vendored
+txt/** linguist-vendored
 
 # Ignore project/IDE files
 *.sln linguist-vendored
