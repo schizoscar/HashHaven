@@ -13,6 +13,7 @@
 *.cls linguist-vendored
 *.dtx linguist-vendored
 *.ins linguist-vendored
+*.json linguist-language=plaintext
 
 docs/** linguist-vendored
 report/** linguist-vendored
