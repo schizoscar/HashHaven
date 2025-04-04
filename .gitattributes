@@ -18,6 +18,8 @@
 docs/** linguist-vendored
 report/** linguist-vendored
 txt/** linguist-vendored
+data/* linguist-language=plaintext
+dist/* linguist-language=plaintext
 
 # Ignore project/IDE files
 *.sln linguist-vendored
